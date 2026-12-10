@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<!-- Variable: titulo | text | Valor por defecto: Feliz Navidad | Título: ¿Qué título quieres arriba? | Descripción: El texto grande que se ve en la galaxia -->
+<!-- Variable: mensaje | text | Valor por defecto: Este año tuve muchas razones para dar gracias, y casi todas tienen tu nombre. Gracias por cada risa, por cada abrazo y por quedarte incluso en los días difíciles.
+
+No necesito nada bajo el árbol si te tengo cerca. Tú eres el regalo que más cuido y el que más me hace feliz.
+
+Que esta Navidad nos encuentre juntos, con el corazón tranquilo, y que el año que viene sigamos sumando momentos que valga la pena guardar. | Título: ¿Qué quieres decirle? | Descripción: El mensaje completo de la carta -->
+<!-- Variable: tituloCarta | text | Valor por defecto: Para ti | Título: ¿Cómo se titula la carta? | Descripción: El encabezado dentro del cuadro del mensaje -->
+<!-- Variable: frases | array | Valor por defecto: ["🎄 Contigo es Navidad todo el año","⭐ Eres mi regalo favorito","❤️ Mi mejor Navidad eres tú","🎁 Lo que más quería era tenerte","❄️ Contigo hasta el frío abriga","🎄 Feliz Navidad","⭐ Brillas más que todo mi árbol","❤️ Mi deseo siempre eres tú","🎁 Gracias por este año a tu lado","❄️ Tu abrazo es mi lugar favorito","🎄 Cada luz me recuerda a ti","⭐ Pido un año más contigo","❤️ Contigo todo es mejor","🎁 Tú eres mi mejor sorpresa","❄️ Hogar es donde estás tú","🎄 Esta noche pienso en ti","⭐ Ojalá estés cerca esta noche","❤️ Te quiero más que ayer","🎁 Mi regalo es esta carta","❄️ Nieve afuera, calor contigo"] | Título: Frases que flotan | Descripción: Las frases que aparecen en la galaxia (una por línea) -->
+<!-- Variable: fotos | 4image | Valor por defecto: [] | Título: Fotos para la galaxia | Descripción: Sube de 1 a 6 fotos que flotarán alrededor -->
+<!-- Variable: url-yt | url-yt | Valor por defecto: https://youtu.be/JGwWNGJdvx8 | Título: Una canción de fondo | Descripción: Busca y elige la canción que sonará -->
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#7A1B2E">
+<title>Corazón de Navidad</title>
+<meta name="description" content="Una galaxia navideña donde un corazón de partículas se transforma en un arbolito y vuelve a corazón, con fotos y frases para alguien especial.">
+<meta property="og:title" content="Corazón de Navidad">
+<meta property="og:description" content="Una galaxia navideña donde un corazón de partículas se transforma en un arbolito y vuelve a corazón, con fotos y frases para alguien especial.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rojo: #ff3b4e;
+    --rojo-hondo: #b3122b;
+    --oro: #ffd36b;
+    --crema: #ffeede;
+    --verde: #2fbf71;
+  }
+  *{box-sizing:border-box;}
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: 'Indie Flower','Bradley Hand','Segoe Script',cursive;
+    touch-action: none;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  canvas { display: block; }
+
+  #start-screen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at center, #2b0710 0%, #07100a 62%, #000000 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+    color: var(--crema);
+    font-size: 2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 1s ease;
+    text-shadow: 0 0 15px var(--rojo);
+    flex-direction: column;
+    text-align: center;
+    padding: 0 20px;
+  }
+  #start-screen.hidden { opacity: 0; pointer-events: none; }
+  .pulse-text { animation: pulse 1.5s infinite alternate; letter-spacing: 0.5px; }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.1); opacity: 1; }
+  }
+  .start-heart {
+    margin-top: 18px;
+    width: clamp(100px, 28vmin, 180px);
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 0 14px rgba(255,59,78,.8)) drop-shadow(0 0 36px rgba(255,211,107,.4));
+    transform-origin: 50% 0;
+    animation: startHeartBeat 2.6s ease-in-out infinite;
+  }
+  @keyframes startHeartBeat { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+  @media (max-width: 480px) {
+    #start-screen { font-size: 1.7rem; }
+    .start-heart { width: clamp(84px, 32vmin, 140px); margin-top: 12px; }
+  }
+
+  #top-title {
+    position: fixed;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    padding: 0 14px;
+    text-align: center;
+    z-index: 1500;
+    pointer-events: none;
+    font-weight: 700;
+    font-size: 2.6rem;
+    letter-spacing: 1px;
+    color: var(--crema);
+    text-shadow: 0 0 10px var(--rojo), 0 0 18px #ff8a3c;
+    filter: drop-shadow(0 0 14px rgba(255, 59, 78, 0.45));
+    animation: titlePulse 1.6s ease-in-out infinite;
+  }
+  @keyframes titlePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @media (max-width: 480px) { #top-title { font-size: 1.8rem; top: 14px; } }
+
+  #love-letter-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1800;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    padding: 0;
+    border: 3px solid var(--oro);
+    cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #ff7a7a 0%, #d4122e 52%, #86091c 100%);
+    box-shadow: 0 0 0 4px rgba(255,211,107,0.16), 0 0 24px rgba(255, 59, 78, 0.75), inset 0 -7px 11px rgba(0,0,0,0.28), 0 4px 14px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: btnBeat 1.8s ease-in-out infinite;
+    transition: transform 0.25s ease;
+  }
+  #love-letter-btn:hover { transform: scale(1.08); }
+  #love-letter-btn::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 18px;
+    height: 11px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ffe38f, #d9a128);
+    border-radius: 4px 4px 1px 1px;
+    box-shadow: 0 -4px 0 -1px #ffe38f;
+  }
+  #love-letter-btn svg { width: 56%; height: auto; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
+  @keyframes btnBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+  #love-letter-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 4, 8, 0.84);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    padding: 24px;
+  }
+  #love-letter-overlay.visible { opacity: 1; pointer-events: auto; }
+  #love-letter-card {
+    max-width: 620px;
+    width: 100%;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, rgba(58,10,20,0.97), rgba(8,20,14,0.98));
+    border: 2px solid rgba(255,211,107,0.55);
+    outline: 1px solid rgba(255,211,107,0.22);
+    outline-offset: -9px;
+    border-radius: 22px;
+    padding: 40px 32px;
+    box-shadow: 0 0 40px rgba(255,59,78,0.35);
+    color: var(--crema);
+    font-family: 'Indie Flower','Bradley Hand','Segoe Script',cursive;
+    transform: translateY(18px) scale(0.96);
+    transition: transform 0.4s ease;
+    position: relative;
+  }
+  #love-letter-overlay.visible #love-letter-card { transform: translateY(0) scale(1); }
+  #love-letter-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 26px; right: 26px;
+    height: 9px;
+    background: repeating-linear-gradient(-45deg, #ff3b4e 0 11px, #fff4e0 11px 22px);
+    border-radius: 0 0 7px 7px;
+    opacity: 0.92;
+  }
+  #love-letter-card h2 {
+    text-align: center;
+    margin: 0 0 22px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--crema);
+    text-shadow: 0 0 10px var(--rojo), 0 0 18px #ff8a3c;
+    padding-top: 6px;
+  }
+  #love-letter-card h2::before, #love-letter-card h2::after {
+    content: '✦';
+    color: var(--oro);
+    font-size: 0.7em;
+    margin: 0 0.55em;
+    text-shadow: 0 0 8px rgba(255,211,107,0.7);
+  }
+  #love-letter-card p {
+    line-height: 1.75;
+    font-size: 1.1rem;
+    margin: 0 0 16px;
+    text-shadow: 0 0 8px rgba(255,120,90,0.2);
+    white-space: pre-line;
+  }
+  #love-letter-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: var(--oro);
+    font-size: 1.1rem;
+    cursor: pointer;
+    line-height: 1;
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid rgba(255,211,107,0.6);
+    border-radius: 50%;
+    background: rgba(255,211,107,0.08);
+    padding: 0;
+    z-index: 2;
+  }
+  #love-letter-close:hover { color: #fff; background: rgba(255,59,78,0.35); }
+
+  /* Botón de música */
+  #music-btn {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 1800;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,211,107,0.7);
+    background: rgba(18,4,8,0.75);
+    color: var(--oro);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 16px rgba(255,59,78,0.35);
+  }
+  #music-btn.visible { display: flex; }
+  #music-btn:hover { background: rgba(255,59,78,0.25); }
+
+  @media (max-width: 480px) {
+    #love-letter-btn { width: 54px; height: 54px; bottom: 20px; right: 18px; }
+    #love-letter-card { padding: 30px 22px; border-radius: 18px; }
+    #love-letter-card h2 { font-size: 1.5rem; }
+    #love-letter-card p { font-size: 1rem; }
+    #music-btn { width: 44px; height: 44px; bottom: 20px; left: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-text, .start-heart, #top-title, #love-letter-btn { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="start-screen">
+  <div class="pulse-text" id="start-text">Toca para iniciar</div>
+  <svg class="start-heart" viewBox="0 0 120 150" aria-hidden="true">
+    <defs>
+      <radialGradient id="gCor" cx="0.34" cy="0.3" r="0.8">
+        <stop offset="0" stop-color="#ff8d94"/>
+        <stop offset="0.5" stop-color="#d9132f"/>
+        <stop offset="1" stop-color="#7d0719"/>
+      </radialGradient>
+      <linearGradient id="gOro" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe9a0"/>
+        <stop offset="1" stop-color="#c98f1a"/>
+      </linearGradient>
+    </defs>
+    <path d="M60 2 V20" stroke="#ffd36b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <circle cx="60" cy="19" r="5.5" fill="none" stroke="url(#gOro)" stroke-width="2.6"/>
+    <path d="M60 144 C18 110 5 85 5 63 C5 44 20 32 37 32 C47 32 56 38 60 48 C64 38 73 32 83 32 C100 32 115 44 115 63 C115 85 102 110 60 144Z" fill="url(#gCor)" stroke="#ffd36b" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M17 60 C42 76 78 76 103 60" fill="none" stroke="#fff4e0" stroke-width="3.4" stroke-linecap="round" opacity="0.95"/>
+    <path d="M24 84 C46 98 74 98 96 84" fill="none" stroke="#ffd36b" stroke-width="2.6" stroke-linecap="round" opacity="0.95"/>
+    <circle cx="32" cy="68" r="2" fill="#fff4e0"/><circle cx="60" cy="74" r="2" fill="#fff4e0"/><circle cx="88" cy="68" r="2" fill="#fff4e0"/>
+    <circle cx="44" cy="92" r="1.8" fill="#ffd36b"/><circle cx="76" cy="92" r="1.8" fill="#ffd36b"/>
+    <path d="M20 50 C22 42 29 38 37 38" fill="none" stroke="#ffd0d4" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+    <rect x="47" y="23" width="26" height="13" rx="3" fill="url(#gOro)" stroke="#a87414" stroke-width="1"/>
+    <path d="M60 37 C47 25 33 29 31 39 C43 44 55 43 60 37Z" fill="#1f9d4e" stroke="#0b5f2c" stroke-width="1.2"/>
+    <path d="M60 37 C73 25 87 29 89 39 C77 44 65 43 60 37Z" fill="#1f9d4e" stroke="#0b5f2c" stroke-width="1.2"/>
+    <circle cx="60" cy="38" r="4.6" fill="#e5102e" stroke="#fff4e0" stroke-width="1.2"/><circle cx="53" cy="41" r="3.6" fill="#e5102e" stroke="#fff4e0" stroke-width="1"/><circle cx="67" cy="41" r="3.6" fill="#e5102e" stroke="#fff4e0" stroke-width="1"/>
+  </svg>
+</div>
+
+<div id="top-title"></div>
+
+<button id="love-letter-btn" aria-label="Leer mensaje">
+  <svg viewBox="0 0 40 30" aria-hidden="true">
+    <rect x="1.5" y="1.5" width="37" height="27" rx="3.5" fill="#fff4e0" stroke="#ffd36b" stroke-width="2"/>
+    <path d="M3 4 L20 17 L37 4" fill="none" stroke="#d4122e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M20 26.5 C14 22 11 19 11 16.2 C11 14.2 12.5 12.8 14.3 12.8 C16.9 12.8 19.2 14.8 20 17 C20.8 14.8 23.1 12.8 25.7 12.8 C27.5 12.8 29 14.2 29 16.2 C29 19 26 22 20 26.5Z" fill="#e5102e" stroke="#fff4e0" stroke-width="1.2" transform="translate(0,-2.2) scale(1,0.85) translate(0,2.8)"/>
+  </svg>
+</button>
+
+<button id="music-btn" aria-label="Pausar o reanudar música">♪</button>
+
+<div id="love-letter-overlay">
+  <div id="love-letter-card">
+    <button id="love-letter-close" aria-label="Cerrar mensaje">✕</button>
+    <h2 id="love-letter-heading">Para ti</h2>
+    <div id="love-letter-body"></div>
+  </div>
+</div>
+
+<canvas id="c"></canvas>
+
+<!-- Contenedor mínimo para YouTube (invisible) -->
+<div id="youtube-container" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.148.0/build/three.min.js"></script>
+
+<script>
+// ================== Variables del editor ==================
+const VARS = {
+  titulo: "Feliz Navidad",
+  mensaje: "Este año tuve muchas razones para dar gracias, y casi todas tienen tu nombre. Gracias por cada risa, por cada abrazo y por quedarte incluso en los días difíciles.\n\nNo necesito nada bajo el árbol si te tengo cerca. Tú eres el regalo que más cuido y el que más me hace feliz.\n\nQue esta Navidad nos encuentre juntos, con el corazón tranquilo, y que el año que viene sigamos sumando momentos que valga la pena guardar.",
+  tituloCarta: "Para ti",
+  frases: [
+    "🎄 Contigo es Navidad todo el año","⭐ Eres mi regalo favorito","❤️ Mi mejor Navidad eres tú",
+    "🎁 Lo que más quería era tenerte","❄️ Contigo hasta el frío abriga","🎄 Feliz Navidad",
+    "⭐ Brillas más que todo mi árbol","❤️ Mi deseo siempre eres tú","🎁 Gracias por este año a tu lado",
+    "❄️ Tu abrazo es mi lugar favorito","🎄 Cada luz me recuerda a ti","⭐ Pido un año más contigo",
+    "❤️ Contigo todo es mejor","🎁 Tú eres mi mejor sorpresa","❄️ Hogar es donde estás tú",
+    "🎄 Esta noche pienso en ti","⭐ Ojalá estés cerca esta noche","❤️ Te quiero más que ayer",
+    "🎁 Mi regalo es esta carta","❄️ Nieve afuera, calor contigo"
+  ],
+  fotos: [],
+  "url-yt": "https://youtu.be/JGwWNGJdvx8"
+};
+
+(function () {
+  let edits = {};
+  try {
+    const raw = new URLSearchParams(location.search).get("json");
+    if (raw) {
+      try { edits = JSON.parse(raw); }
+      catch (e) { edits = JSON.parse(decodeURIComponent(raw)); }
+    }
+  } catch (e) { edits = {}; }
+  for (const k in edits) {
+    const v = edits[k];
+    if (v !== undefined && v !== null && v !== "") VARS[k] = v;
+  }
+})();
+
+// Helpers seguros
+const txt = (k) => {
+  const v = VARS[k];
+  return (typeof v === "string" && v.trim()) ? v : (VARS[k] || "");
+};
+</script>
+
+<script>
+// ================= Título + carta =================
+document.getElementById('top-title').textContent = txt('titulo');
+document.getElementById('love-letter-heading').textContent = txt('tituloCarta');
+
+const letterBody = document.getElementById('love-letter-body');
+String(txt('mensaje')).split(/\n\s*\n/).forEach((paragraph) => {
+  if (!paragraph.trim()) return;
+  const p = document.createElement('p');
+  p.textContent = paragraph.trim();
+  letterBody.appendChild(p);
+});
+
+// ================= Música de YouTube (patrón que sí suena) =================
+const DEFAULT_YT_ID = "JGwWNGJdvx8"; // Ed Sheeran - Perfect (neutra y embbedable)
+function extractYoutubeId(url) {
+  if (!url) return DEFAULT_YT_ID;
+  if (/^[\w-]{11}$/.test(url)) return url;
+  const m = String(url).match(/(?:youtu\.be\/|v\/|embed\/|watch\?v=|&v=)([\w-]{11})/);
+  return m ? m[1] : DEFAULT_YT_ID;
+}
+
+let player = null, playerReady = false;
+window.onYouTubeIframeAPIReady = function () {
+  const id = extractYoutubeId(VARS["url-yt"]);
+  player = new YT.Player("youtube-container", {
+    height: "0", width: "0", videoId: id,
+    playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: id },
+    events: {
+      onReady: (e) => { e.target.setVolume(50); playerReady = true; },
+      onError: () => {}
+    }
+  });
+};
+
+function startMusic() {
+  if (player && playerReady) player.playVideo();
+}
+function toggleMusic() {
+  if (!player || !playerReady) return;
+  if (player.getPlayerState() === 1) {
+    player.pauseVideo();
+    document.getElementById('music-btn').textContent = "♪";
+  } else {
+    player.playVideo();
+    document.getElementById('music-btn').textContent = "❚❚";
+  }
+}
+
+const startScreen = document.getElementById('start-screen');
+let experienceStarted = false;
+function unlockAndStart() {
+  if (experienceStarted) return;
+  experienceStarted = true;
+  startMusic();
+  document.getElementById('music-btn').classList.add('visible');
+  startScreen.classList.add('hidden');
+}
+startScreen.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  unlockAndStart();
+}, {passive: false});
+startScreen.addEventListener('click', unlockAndStart);
+
+document.getElementById('music-btn').addEventListener('click', toggleMusic);
+
+// Cargar API de YouTube
+const ytScript = document.createElement('script');
+ytScript.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(ytScript);
+
+const isMobile = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || window.innerWidth <= 820;
+
+// ================= Botón de mensaje =================
+const letterBtn = document.getElementById('love-letter-btn');
+const letterOverlay = document.getElementById('love-letter-overlay');
+const letterClose = document.getElementById('love-letter-close');
+
+function openLetter(){
+  letterOverlay.classList.add('visible');
+}
+function closeLetter(){
+  letterOverlay.classList.remove('visible');
+}
+letterBtn.addEventListener('click', openLetter);
+letterClose.addEventListener('click', closeLetter);
+letterOverlay.addEventListener('click', (e) => { if (e.target === letterOverlay) closeLetter(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLetter(); });
+
+// ================= Escena Three.js (idéntica al original) =================
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: !isMobile});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 5000);
+
+let targetDist = 400, currentDist = 400;
+let rotX = 0.2;
+let rotY = 0;
+
+function makeDotTexture(){
+  const size = 64;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  grad.addColorStop(0.0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.85, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(1.0, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(c);
+}
+const dotTexture = makeDotTexture();
+
+// Estrellas de fondo
+(function makeStars(count = isMobile ? 1400 : 2200, spread=3000){
+  const g = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  for(let i=0; i<count; i++){
+    const r = spread * (0.3 + Math.random() * 0.7);
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    pos[i*3+0] = r * Math.sin(ph) * Math.cos(th);
+    pos[i*3+1] = r * Math.cos(ph);
+    pos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({
+    size: 2.2, sizeAttenuation: false, map: dotTexture, transparent: true,
+    alphaTest: 0.01, depthWrite: false, opacity: 0.9, color: 0xfff0dc
+  })));
+})();
+
+// ================= Corazón <-> Arbolito =================
+function heartCurve(t){
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+  return { x, y };
+}
+const HEART_SCALE = 3.2;
+const SHAPE_THICKNESS = 3.4;
+const SHAPE_DEPTH = 8.5;
+const HEART_Y_OFFSET = 6;
+
+const HEART_COLORS = ['#ff0f26', '#e60a22', '#d4061f', '#ff1a30', '#f00c28', '#ff2038'].map(h => new THREE.Color(h).multiplyScalar(1.0));
+const GREENS = ['#05a63f', '#0fc24f', '#17d65e', '#0a9a38', '#12b848', '#08b043', '#067f2f'].map(h => new THREE.Color(h));
+const GREEN_TIPS = ['#2de06f', '#45ea85'].map(h => new THREE.Color(h));
+const ORNAMENTS = ['#ff3b3b', '#ff3b3b', '#ffd36b', '#fff4e0', '#ff6f91'].map(h => new THREE.Color(h));
+const GOLDS = ['#ffd84a', '#fff3a0', '#ffc23a'].map(h => new THREE.Color(h));
+const BROWNS = ['#b5772f', '#8a5a2b', '#9c6a33'].map(h => new THREE.Color(h));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function heartPoint(){
+  const t = Math.random() * Math.PI * 2;
+  const p0 = heartCurve(t);
+  const p1 = heartCurve(t + 0.001);
+  const tx = p1.x - p0.x, ty = p1.y - p0.y;
+  const tLen = Math.hypot(tx, ty) || 1;
+  const offset = (Math.random() - 0.5) * SHAPE_THICKNESS;
+  return {
+    x: (p0.x + (-ty / tLen) * offset) * HEART_SCALE,
+    y: (p0.y + (tx / tLen) * offset + HEART_Y_OFFSET) * HEART_SCALE,
+    z: (Math.random() - 0.5) * SHAPE_DEPTH,
+    c: pick(HEART_COLORS)
+  };
+}
+
+const TREE_TIERS = [[-36, -12, 30], [-22, 2, 25], [-8, 16, 20], [4, 28, 15], [16, 40, 10]];
+const TREE_WEIGHTS = TREE_TIERS.map(t => t[2] * (t[1] - t[0]));
+const TREE_WEIGHT_SUM = TREE_WEIGHTS.reduce((a, b) => a + b, 0);
+const STAR_CENTER_Y = 50;
+const STAR_VERTS = (() => {
+  const v = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 10 : 4.4;
+    const a = Math.PI / 2 + i * Math.PI / 5;
+    v.push([Math.cos(a) * r, STAR_CENTER_Y + Math.sin(a) * r]);
+  }
+  return v;
+})();
+function treePoint(kind){
+  if (kind === 'trunk') {
+    const a = Math.random() * Math.PI * 2, r = 3.6 * Math.sqrt(Math.random());
+    return { x: Math.cos(a) * r, y: -42 + Math.random() * 9, z: Math.sin(a) * r, c: pick(BROWNS) };
+  }
+  if (kind === 'star') {
+    const i = Math.floor(Math.random() * 10);
+    const a = STAR_VERTS[i], b = STAR_VERTS[(i + 1) % 10];
+    let u = Math.random(), w = Math.random();
+    if (u + w > 1) { u = 1 - u; w = 1 - w; }
+    return { x: u * a[0] + w * b[0], y: STAR_CENTER_Y + u * (a[1] - STAR_CENTER_Y) + w * (b[1] - STAR_CENTER_Y), z: (Math.random() - 0.5) * 3, c: pick(GOLDS) };
+  }
+  if (kind === 'garland') {
+    const h = Math.random();
+    const y = -35 + h * 76;
+    const r = (30 * (1 - h) + 2) * (1.0 + Math.random() * 0.06);
+    const a = h * Math.PI * 2 * 6 + (Math.random() - 0.5) * 0.12;
+    return { x: Math.cos(a) * r, y: y + (Math.random() - 0.5) * 1.2, z: Math.sin(a) * r, c: pick(GOLDS) };
+  }
+  let k = Math.random() * TREE_WEIGHT_SUM, tier = 0;
+  while (tier < TREE_TIERS.length - 1 && k > TREE_WEIGHTS[tier]) { k -= TREE_WEIGHTS[tier]; tier++; }
+  const [yb, yt, rb] = TREE_TIERS[tier];
+  const rim = Math.random() < 0.3;
+  const h = rim ? Math.random() * 0.18 : 1 - Math.sqrt(Math.random());
+  const a = Math.random() * Math.PI * 2;
+  const fronda = 1 + 0.13 * Math.cos(a * 9 + tier * 1.7) * (1 - h);
+  const r = rb * (1 - h) * fronda * (rim ? 0.97 + Math.random() * 0.05 : 0.78 + Math.random() * 0.22);
+  const droop = rim ? -2.2 * (0.5 + 0.5 * Math.cos(a * 9 + tier * 1.7)) : 0;
+  const u = Math.random();
+  const c = u < 0.05 ? pick(ORNAMENTS) : (rim || u > 0.9) ? pick(GREEN_TIPS) : pick(GREENS);
+  return { x: Math.cos(a) * r, y: yb + h * (yt - yb) + droop, z: Math.sin(a) * r, c };
+}
+
+const TREE_SCALE = 1.5;
+const SHAPE_COUNT = isMobile ? 5200 : 7000;
+function buildShapes(){
+  const hearts = [], trees = [];
+  const nTrunk = Math.round(SHAPE_COUNT * 0.06), nStar = Math.round(SHAPE_COUNT * 0.05), nGar = Math.round(SHAPE_COUNT * 0.05);
+  for (let i = 0; i < SHAPE_COUNT; i++) {
+    hearts.push(heartPoint());
+    const tp = treePoint(i < nTrunk ? 'trunk' : i < nTrunk + nStar ? 'star' : i < nTrunk + nStar + nGar ? 'garland' : 'foliage');
+    tp.x *= TREE_SCALE; tp.y *= TREE_SCALE; tp.z *= TREE_SCALE;
+    trees.push(tp);
+  }
+  hearts.sort((a, b) => a.y - b.y);
+  trees.sort((a, b) => a.y - b.y);
+  const pack = (list) => {
+    const pos = new Float32Array(list.length * 3), col = new Float32Array(list.length * 3);
+    list.forEach((p, i) => {
+      pos[i*3] = p.x; pos[i*3+1] = p.y; pos[i*3+2] = p.z;
+      col[i*3] = p.c.r; col[i*3+1] = p.c.g; col[i*3+2] = p.c.b;
+    });
+    return { pos, col };
+  };
+  return { h: pack(hearts), t: pack(trees) };
+}
+const shapes = buildShapes();
+const heartPos = shapes.h.pos, treePos = shapes.t.pos;
+const heartCol = shapes.h.col, treeCol = shapes.t.col;
+const shapePos = heartPos.slice();
+const shapeCol = heartCol.slice();
+
+const heartGeom = new THREE.BufferGeometry();
+heartGeom.setAttribute('position', new THREE.BufferAttribute(shapePos, 3));
+heartGeom.setAttribute('color', new THREE.BufferAttribute(shapeCol, 3));
+const heartMat = new THREE.PointsMaterial({
+  vertexColors: true,
+  size: 1.9,
+  map: dotTexture,
+  transparent: true,
+  alphaTest: 0.01,
+  depthWrite: false,
+  opacity: 1,
+  blending: THREE.AdditiveBlending
+});
+const heart = new THREE.Points(heartGeom, heartMat);
+scene.add(heart);
+
+const SHAPE_HOLD_SECONDS = 6;
+const SHAPE_MORPH_SECONDS = 2.6;
+const SHAPE_CYCLE_SECONDS = (SHAPE_HOLD_SECONDS + SHAPE_MORPH_SECONDS) * 2;
+function easeInOutCubic(x){ return x < 0.5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; }
+function shapeMixAt(elapsedSec){
+  const p = elapsedSec % SHAPE_CYCLE_SECONDS;
+  if (p < SHAPE_HOLD_SECONDS) return 0;
+  if (p < SHAPE_HOLD_SECONDS + SHAPE_MORPH_SECONDS) return easeInOutCubic((p - SHAPE_HOLD_SECONDS) / SHAPE_MORPH_SECONDS);
+  if (p < SHAPE_HOLD_SECONDS * 2 + SHAPE_MORPH_SECONDS) return 1;
+  return 1 - easeInOutCubic((p - SHAPE_HOLD_SECONDS * 2 - SHAPE_MORPH_SECONDS) / SHAPE_MORPH_SECONDS);
+}
+const sceneStartMs = performance.now();
+
+// Espiral
+const ARM_COLORS = ['#ff3b4e', '#2fbf71', '#ffc23a', '#ffe9d2'].map(h => new THREE.Color(h));
+const SPIRAL_COUNT = isMobile ? 4600 : 7000;
+const arms = 4;
+const spiralPos = new Float32Array(SPIRAL_COUNT * 3);
+const spiralCol = new Float32Array(SPIRAL_COUNT * 3);
+for (let i = 0; i < SPIRAL_COUNT; i++) {
+  const r = Math.random() * 250;
+  const armIndex = Math.floor(Math.random() * arms);
+  const theta = (armIndex * Math.PI * 2 / arms) + (r * 0.02) + (Math.random() * 0.4 - 0.2);
+  spiralPos[i*3]   = Math.cos(theta) * r;
+  spiralPos[i*3+1] = -35 - (r * 0.4) + (Math.random() * 8 - 4);
+  spiralPos[i*3+2] = Math.sin(theta) * r;
+  const c = ARM_COLORS[armIndex], k = 0.8 + Math.random() * 0.2;
+  spiralCol[i*3] = c.r * k * 1.35; spiralCol[i*3+1] = c.g * k * 1.35; spiralCol[i*3+2] = c.b * k * 1.35;
+}
+const spiralGeom = new THREE.BufferGeometry();
+spiralGeom.setAttribute('position', new THREE.BufferAttribute(spiralPos, 3));
+spiralGeom.setAttribute('color', new THREE.BufferAttribute(spiralCol, 3));
+const spiral = new THREE.Points(spiralGeom, new THREE.PointsMaterial({
+  vertexColors: true, size: 2.9, map: dotTexture, transparent: true, alphaTest: 0.01,
+  depthWrite: false, opacity: 1, blending: THREE.AdditiveBlending
+}));
+scene.add(spiral);
+
+// Polvo fino
+const DUST_INNER_R = 150;
+const DUST_OUTER_R = 380;
+const DUST_COUNT = isMobile ? 7000 : 14000;
+const dustPos = new Float32Array(DUST_COUNT * 3);
+for (let i = 0; i < DUST_COUNT; i++) {
+  const r = DUST_INNER_R + Math.random() * (DUST_OUTER_R - DUST_INNER_R);
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  dustPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+  dustPos[i*3+1] = r * Math.cos(phi);
+  dustPos[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
+}
+const dustGeom = new THREE.BufferGeometry();
+dustGeom.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dust = new THREE.Points(dustGeom, new THREE.PointsMaterial({
+  color: 0xffe0c0, size: 1.0, map: dotTexture, transparent: true, alphaTest: 0.01,
+  depthWrite: false, opacity: 0.68, blending: THREE.AdditiveBlending
+}));
+scene.add(dust);
+
+// Nieve
+const SNOW_COUNT = isMobile ? 650 : 1300;
+const SNOW_BOX = 360;
+const snowPos = new Float32Array(SNOW_COUNT * 3);
+const snowSpeed = new Float32Array(SNOW_COUNT);
+for (let i = 0; i < SNOW_COUNT; i++) {
+  snowPos[i*3]   = (Math.random() - 0.5) * SNOW_BOX * 2;
+  snowPos[i*3+1] = (Math.random() - 0.5) * SNOW_BOX * 2;
+  snowPos[i*3+2] = (Math.random() - 0.5) * SNOW_BOX * 2;
+  snowSpeed[i] = 0.25 + Math.random() * 0.45;
+}
+const snowGeom = new THREE.BufferGeometry();
+snowGeom.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeom, new THREE.PointsMaterial({
+  color: 0xffffff, size: 2.6, sizeAttenuation: false, map: dotTexture, transparent: true,
+  alphaTest: 0.01, depthWrite: false, opacity: 0.85
+}));
+scene.add(snow);
+
+// Glow
+function makeGlow(size=768, c1='255,190,150', c2='230,40,60', a1=0.88, a2=0.34){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(size/2, size/2, size*0.05, size/2, size/2, size*0.5);
+  grad.addColorStop(0, 'rgba(' + c1 + ',' + a1 + ')');
+  grad.addColorStop(0.5, 'rgba(' + c2 + ',' + a2 + ')');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(c);
+}
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({map: makeGlow(768, '255,190,150', '230,40,60', 0.7, 0.2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}));
+glow.scale.set(500, 500, 1);
+scene.add(glow);
+
+const shapeGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: makeGlow(512, '255,255,255', '255,255,255', 0.95, 0.38), transparent: true, depthWrite: false,
+  blending: THREE.AdditiveBlending, color: 0xff2040, opacity: 0.6
+}));
+shapeGlow.position.set(0, 8, 0);
+shapeGlow.scale.set(240, 240, 1);
+scene.add(shapeGlow);
+
+// Anillos
+function ringTexture(size=768){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'); g.translate(size/2, size/2);
+  const r1 = size*0.35, r2 = size*0.48;
+  const grd = g.createRadialGradient(0, 0, r1*0.6, 0, 0, r2);
+  grd.addColorStop(0.0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.3, 'rgba(255,255,255,0.9)');
+  grd.addColorStop(0.7, 'rgba(255,255,255,0.55)');
+  grd.addColorStop(1.0, 'rgba(0,0,0,0)');
+  g.fillStyle = grd;
+  g.beginPath(); g.arc(0,0,r2,0,Math.PI*2); g.arc(0,0,r1,0,Math.PI*2,true); g.closePath(); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+const ring1 = new THREE.Mesh(new THREE.RingGeometry(80, 115, 128), new THREE.MeshBasicMaterial({map: ringTexture(), transparent: true, side: THREE.DoubleSide, opacity: 0.85, color: 0xff2a3a, blending: THREE.AdditiveBlending}));
+const ring2 = new THREE.Mesh(new THREE.RingGeometry(125, 155, 128), new THREE.MeshBasicMaterial({map: ringTexture(), transparent: true, side: THREE.DoubleSide, opacity: 0.65, color: 0xff2a3a, blending: THREE.AdditiveBlending}));
+ring1.rotation.x = ring2.rotation.x = Math.PI/2;
+scene.add(ring1); scene.add(ring2);
+
+// ================= Frases flotantes =================
+let baseWords = Array.isArray(VARS.frases) ? VARS.frases.filter(f => typeof f === 'string' && f.trim()).map(f => f.trim()) : [];
+if (!baseWords.length) {
+  baseWords = [
+    "🎄 Contigo es Navidad todo el año","⭐ Eres mi regalo favorito","❤️ Mi mejor Navidad eres tú",
+    "🎁 Lo que más quería era tenerte","❄️ Contigo hasta el frío abriga","🎄 Feliz Navidad"
+  ];
+}
+const TARGET_PHRASES = isMobile ? 120 : 180;
+const WORDS = [];
+for (let i = 0; i < TARGET_PHRASES; i++) WORDS.push(baseWords[i % baseWords.length]);
+
+function makeTextTexture(text, color){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+  const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let fontSize = 50;
+  ctx.font = `400 ${fontSize}px "Indie Flower", cursive`;
+  while (ctx.measureText(text).width > c.width - 50 && fontSize > 26) {
+    fontSize -= 2;
+    ctx.font = `400 ${fontSize}px "Indie Flower", cursive`;
+  }
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = fontSize * 0.06;
+  ctx.strokeStyle = '#fff4e6';
+  ctx.fillStyle = '#fff4e6'; ctx.shadowColor = color; ctx.shadowBlur = 25;
+  ctx.strokeText(text, c.width/2, c.height/2);
+  ctx.fillText(text, c.width/2, c.height/2);
+  return new THREE.CanvasTexture(c);
+}
+const COLORS = ['#ff3b4e','#2fbf71','#ffc23a','#ff6b6b','#46d68a','#ffd36b','#e0102f','#38c77c','#ff9a3c','#ff5468'];
+const textGroup = new THREE.Group(); scene.add(textGroup);
+
+document.fonts.ready.then(() => {
+  const cache = new Map();
+  baseWords.forEach((w, i) => { if (!cache.has(w)) cache.set(w, makeTextTexture(w, COLORS[i % COLORS.length])); });
+  for(let i=0; i<WORDS.length; i++){
+    const mat = new THREE.SpriteMaterial({map: cache.get(WORDS[i]), transparent: true, depthWrite: false, alphaTest: 0.01});
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(110, 13.75, 1);
+    const phi = Math.acos(2 * Math.random() - 1); const theta = Math.random() * Math.PI * 2;
+    const r = DUST_INNER_R + Math.random() * (DUST_OUTER_R - DUST_INNER_R - 30);
+    sp.position.set(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+    sp.userData = {phi: phi, theta: theta, radius: r, speed: 0.001 + Math.random() * 0.001};
+    textGroup.add(sp);
+  }
+});
+
+// ================= Fotos flotantes =================
+const photoGroup = new THREE.Group(); scene.add(photoGroup);
+const photoGlowTex = makeGlow(512, '255,210,160', '230,60,70');
+const loader = new THREE.TextureLoader();
+loader.setCrossOrigin('anonymous');
+
+let PHOTO_PATHS = [];
+if (Array.isArray(VARS.fotos)) {
+  PHOTO_PATHS = VARS.fotos.filter(f => typeof f === 'string' && f && /^https?:\/\//i.test(f));
+} else if (typeof VARS.fotos === 'string' && /^https?:\/\//i.test(VARS.fotos)) {
+  PHOTO_PATHS = [VARS.fotos];
+}
+const TARGET_PHOTOS = isMobile ? 36 : 54;
+const PHOTO_SLOTS = {};
+if (PHOTO_PATHS.length) {
+  for (let i = 0; i < TARGET_PHOTOS; i++) {
+    const path = PHOTO_PATHS[i % PHOTO_PATHS.length];
+    (PHOTO_SLOTS[path] = PHOTO_SLOTS[path] || []).push(i);
+  }
+}
+
+Object.keys(PHOTO_SLOTS).forEach((path) => {
+  loader.load(
+    path,
+    (tex) => {
+      const iw = (tex.image && tex.image.width) || 1;
+      const ih = (tex.image && tex.image.height) || 1;
+      const ratio = iw / ih;
+      const baseSize = isMobile ? 32 : 36;
+      PHOTO_SLOTS[path].forEach(() => {
+        const phi = Math.acos(2 * Math.random() - 1);
+        const theta = Math.random() * Math.PI * 2;
+        const r = DUST_INNER_R + Math.random() * (DUST_OUTER_R - DUST_INNER_R - 30);
+        const speed = 0.0007 + Math.random() * 0.0009;
+        const pos = [r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta)];
+
+        const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: photoGlowTex, transparent: true, depthWrite: false, opacity: 0.6, blending: THREE.AdditiveBlending
+        }));
+        glowSprite.scale.set(baseSize * 1.6, baseSize * 1.6, 1);
+        glowSprite.position.set(pos[0], pos[1], pos[2]);
+        glowSprite.renderOrder = -1;
+        glowSprite.userData = {phi: phi, theta: theta, radius: r, speed: speed};
+        photoGroup.add(glowSprite);
+
+        const photoSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: tex, transparent: true, depthWrite: false, opacity: 0.96
+        }));
+        if (ratio >= 1) photoSprite.scale.set(baseSize * ratio, baseSize, 1);
+        else photoSprite.scale.set(baseSize, baseSize / ratio, 1);
+        photoSprite.position.set(pos[0], pos[1], pos[2]);
+        photoSprite.userData = {phi: phi, theta: theta, radius: r, speed: speed, isPhoto: true};
+        photoGroup.add(photoSprite);
+      });
+    },
+    undefined,
+    () => { console.log('No se pudo cargar una foto.'); }
+  );
+});
+
+// ================= Controles de Cámara =================
+let isPointerDown = false;
+let isDragging = false;
+let startX = 0, startY = 0;
+let targetRotX = 0.2, targetRotY = 0;
+let velX = 0, velY = 0;
+
+function onDown(e) {
+  isPointerDown = true;
+  isDragging = false;
+  velX = 0; velY = 0;
+  const t = e.touches ? e.touches[0] : e;
+  startX = t.clientX;
+  startY = t.clientY;
+}
+
+function onMove(e) {
+  if (!isPointerDown) return;
+  if (e.touches && e.touches.length > 1) return;
+  const t = e.touches ? e.touches[0] : e;
+  const dx = t.clientX - startX;
+  const dy = t.clientY - startY;
+
+  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+    isDragging = true;
+    const sensX = (Math.PI * 1.5) / innerWidth;
+    const sensY = (Math.PI * 0.8) / innerHeight;
+    velY = -dx * sensX;
+    velX =  dy * sensY;
+    targetRotY += velY;
+    targetRotX = Math.max(-1.25, Math.min(1.25, targetRotX + velX));
+    startX = t.clientX;
+    startY = t.clientY;
+  }
+}
+
+function onUp() { isPointerDown = false; }
+
+const dom = renderer.domElement;
+dom.addEventListener('mousedown', onDown);
+dom.addEventListener('mousemove', onMove);
+window.addEventListener('mouseup', onUp);
+
+dom.addEventListener('touchstart', onDown, {passive: true});
+dom.addEventListener('touchmove', onMove, {passive: true});
+window.addEventListener('touchend', (e) => {
+  if (!e.touches || e.touches.length === 0) {
+    onUp();
+  } else {
+    const t = e.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    isDragging = false;
+  }
+}, {passive: true});
+
+// Zoom
+addEventListener('wheel', (e) => {
+  targetDist += e.deltaY * 0.25;
+  targetDist = Math.max(180, Math.min(1100, targetDist));
+}, {passive: true});
+
+let pinchDist = null;
+function getPinchDist(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.hypot(dx, dy);
+}
+
+addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    pinchDist = getPinchDist(e.touches);
+    isPointerDown = false;
+    isDragging = false;
+  }
+}, {passive: true});
+
+addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2) {
+    const newDist = getPinchDist(e.touches);
+    if (pinchDist !== null) {
+      const delta = pinchDist - newDist;
+      targetDist += delta * 0.85;
+      targetDist = Math.max(180, Math.min(1100, targetDist));
+    }
+    pinchDist = newDist;
+  } else {
+    if (pinchDist !== null) {
+      pinchDist = null;
+      if (e.touches.length === 1) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isPointerDown = true;
+        isDragging = false;
+      }
+    }
+  }
+}, {passive: true});
+
+addEventListener('touchend', (e) => {
+  if (e.touches.length < 2) pinchDist = null;
+}, {passive: true});
+
+// ================= Animación =================
+let t = 0;
+const INERTIA_DECAY = 0.88;
+
+function tick(){
+  requestAnimationFrame(tick);
+  t += 0.01;
+  const mixRing = shapeMixAt((performance.now() - sceneStartMs) / 1000);
+
+  if (!isPointerDown) {
+    velX *= INERTIA_DECAY;
+    velY *= INERTIA_DECAY;
+    targetRotX = Math.max(-1.25, Math.min(1.25, targetRotX + velX));
+    targetRotY += velY;
+  }
+
+  rotX += (targetRotX - rotX) * 0.12;
+  rotY += (targetRotY - rotY) * 0.12;
+
+  const ringR = 1 - 0.85 * mixRing, ringG = 0.16 + 0.74 * mixRing, ringB = 0.22 + 0.2 * mixRing;
+  ring1.material.color.setRGB(ringR, ringG, ringB);
+  ring2.material.color.setRGB(ringR, ringG, ringB);
+  ring1.rotation.z += 0.002;
+  ring2.rotation.z -= 0.0015;
+  spiral.rotation.y -= 0.0045;
+  dust.rotation.y += 0.0006;
+
+  glow.scale.set(500 * (1 + Math.sin(t*0.4)*0.03), 500 * (1 + Math.sin(t*0.4)*0.03), 1);
+
+  const elapsedSec = (performance.now() - sceneStartMs) / 1000;
+  const mix = shapeMixAt(elapsedSec);
+  const posArr = heartGeom.attributes.position.array;
+  const colArr = heartGeom.attributes.color.array;
+  for (let i = 0; i < SHAPE_COUNT * 3; i++) {
+    posArr[i] = heartPos[i] + (treePos[i] - heartPos[i]) * mix;
+    colArr[i] = heartCol[i] + (treeCol[i] - heartCol[i]) * mix;
+  }
+  heartGeom.attributes.position.needsUpdate = true;
+  heartGeom.attributes.color.needsUpdate = true;
+
+  const s = 1.0 + (0.05 - 0.035 * mix) * Math.sin(t * 4);
+  heart.scale.set(s, s, s);
+  heart.rotation.y = mix * Math.sin(t * 0.7) * 0.5;
+  shapeGlow.material.color.setRGB(1 - 0.97 * mix, 0.08 + 0.92 * mix, 0.16 + 0.1 * mix);
+  glow.material.opacity = 0.74 - 0.44 * mix;
+  const gs = (240 + 50 * mix) * (1 + 0.04 * Math.sin(t * 4));
+  shapeGlow.scale.set(gs, gs, 1);
+  shapeGlow.material.opacity = 0.3 + 0.1 * mix + 0.06 * Math.sin(t * 2);
+
+  // Nieve
+  const sp = snowGeom.attributes.position.array;
+  for (let i = 0; i < SNOW_COUNT; i++) {
+    sp[i*3+1] -= snowSpeed[i];
+    sp[i*3] += Math.sin(t + i) * 0.08;
+    if (sp[i*3+1] < -SNOW_BOX) sp[i*3+1] = SNOW_BOX;
+  }
+  snowGeom.attributes.position.needsUpdate = true;
+
+  // Frases orbitando
+  textGroup.children.forEach(spr => {
+    spr.material.opacity = 0.8 + 0.2 * Math.sin(t * 2);
+    spr.userData.theta += spr.userData.speed;
+    spr.position.x = spr.userData.radius * Math.sin(spr.userData.phi) * Math.cos(spr.userData.theta);
+    spr.position.z = spr.userData.radius * Math.sin(spr.userData.phi) * Math.sin(spr.userData.theta);
+  });
+
+  // Fotos orbitando
+  photoGroup.children.forEach(spr => {
+    spr.userData.theta += spr.userData.speed;
+    spr.position.x = spr.userData.radius * Math.sin(spr.userData.phi) * Math.cos(spr.userData.theta);
+    spr.position.z = spr.userData.radius * Math.sin(spr.userData.phi) * Math.sin(spr.userData.theta);
+    if (spr.userData.isPhoto) {
+      spr.material.opacity = 0.82 + 0.14 * Math.sin(t * 1.6 + spr.userData.radius);
+    }
+  });
+
+  currentDist += (targetDist - currentDist) * 0.06;
+
+  const camX = currentDist * Math.cos(rotX) * Math.sin(rotY);
+  const camY = currentDist * Math.sin(rotX);
+  const camZ = currentDist * Math.cos(rotX) * Math.cos(rotY);
+  camera.position.set(camX, camY, camZ);
+  camera.lookAt(0, 0, 0);
+
+  renderer.render(scene, camera);
+}
+tick();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+<style>*{-webkit-user-select:none;user-select:none}img,audio,video{-webkit-user-drag:none;user-drag:none}</style>
+</body>
+</html>
