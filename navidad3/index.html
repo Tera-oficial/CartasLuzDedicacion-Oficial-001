@@ -1,0 +1,3209 @@
+<!DOCTYPE html>
+<!-- Variable: texto_esfera | text | Valor por defecto: Feliz Navidad | Título: ¿Qué escribimos en la esfera? | Descripción: Un nombre o una frase corta, mientras más corta más grande se ve -->
+<!-- Variable: texto_tarjeta | text | Valor por defecto: Te mandé hacer una esfera para el árbol | Título: ¿Qué dice la tarjeta del inicio? | Descripción: Lo primero que va a leer -->
+<!-- Variable: texto_final | text | Valor por defecto: Que vengan muchas Navidades más | Título: ¿Con qué frase termina? | Descripción: Aparece cuando la esfera ya está en el árbol -->
+<!-- Variable: url-yt | url-yt | Valor por defecto: https://youtu.be/QJ5DOWPGxwg | Título: Una canción de fondo | Descripción: Busca y elige la canción que sonará -->
+<html lang="es">
+
+  <head>
+    <meta name=robots content="noindex, nofollow">
+    <meta charset=UTF-8>
+    <meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <title>Una esfera para ti</title>
+    <meta name="description" content="Una esfera navideña hecha para ti">
+    <meta property="og:title" content="Una esfera para ti">
+    <meta property="og:description" content="Ábrela y píntala">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel=preconnect href=https://fonts.googleapis.com>
+    <link rel=preconnect href=https://fonts.gstatic.com crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Quicksand:wght@500;600&display=swap" rel=stylesheet>
+    <style>
+      * {
+        box-sizing: border-box
+      }
+
+      body,
+      html {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background-color: #0c0709
+      }
+
+      body {
+        font-family: Quicksand, system-ui, sans-serif;
+        color: #fff;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent
+      }
+
+      #container {
+        position: fixed;
+        inset: 0;
+        touch-action: none
+      }
+
+      #container canvas {
+        display: block
+      }
+
+      #cargando {
+        position: fixed;
+        top: 50%;
+        left: 0;
+        right: 0;
+        margin: 0;
+        text-align: center;
+        transform: translateY(-50%);
+        color: #f3d9a4;
+        letter-spacing: .06em;
+        pointer-events: none;
+        transition: opacity .6s
+      }
+
+      body.listo #cargando {
+        opacity: 0
+      }
+
+      #tarjeta {
+        position: fixed;
+        top: calc(54px + env(safe-area-inset-top));
+        left: 16px;
+        right: 16px;
+        margin: 0;
+        text-align: center;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-style: italic;
+        font-weight: 500;
+        font-size: 1.6rem;
+        line-height: 1.15;
+        color: #fbefd9;
+        text-shadow: 0 2px 16px rgba(255, 190, 90, .35), 0 1px 2px rgba(0, 0, 0, .6);
+        text-wrap: balance;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity .9s, transform .9s
+      }
+
+      #tarjeta.on {
+        opacity: 1;
+        transform: none
+      }
+
+      #pista {
+        position: fixed;
+        left: 50%;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        width: max-content;
+        max-width: calc(100vw - 32px);
+        padding: 10px 18px;
+        border-radius: 14px;
+        background: rgba(30, 14, 12, .72);
+        border: 1px solid rgba(240, 200, 130, .3);
+        text-align: center;
+        color: #fdf1dc;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, 8px);
+        transition: opacity .45s, transform .45s
+      }
+
+      #pista.on {
+        opacity: 1;
+        transform: translate(-50%, 0)
+      }
+
+      #pista.arriba {
+        top: calc(20px + env(safe-area-inset-top));
+        bottom: auto
+      }
+
+      #pista b {
+        display: block;
+        font-weight: 600;
+        font-size: .98rem
+      }
+
+      #pista span {
+        display: block;
+        font-weight: 500;
+        font-size: .82rem;
+        opacity: .85;
+        margin-top: 2px
+      }
+
+      #pista span:empty {
+        display: none
+      }
+
+      #velo {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 32%;
+        background: linear-gradient(to top, rgba(8, 4, 6, .82), rgba(8, 4, 6, .5) 45%, rgba(8, 4, 6, 0));
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 1.4s
+      }
+
+      #velo.on {
+        opacity: 1
+      }
+
+      #final {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(5% + env(safe-area-inset-bottom));
+        max-width: 18em;
+        margin: 0 auto;
+        text-align: center;
+        font-family: 'Great Vibes', cursive;
+        font-size: clamp(2rem, 6.2vmin, 3.3rem);
+        line-height: 1.12;
+        color: #ffe2a6;
+        text-shadow: 0 0 18px rgba(255, 176, 60, .55), 0 2px 3px rgba(0, 0, 0, .75);
+        text-wrap: balance;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 1.4s, transform 1.4s
+      }
+
+      #final.on {
+        opacity: 1;
+        transform: none
+      }
+
+      #abrir {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        border: 0;
+        background: rgba(12, 7, 9, .55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer
+      }
+
+      #abrir span {
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 1px solid rgba(240, 200, 130, .5);
+        background: rgba(30, 14, 12, .85);
+        color: #fdf1dc;
+        font: 600 1rem Quicksand, system-ui, sans-serif
+      }
+
+      #musica {
+        position: fixed;
+        left: 10px;
+        top: calc(10px + env(safe-area-inset-top));
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 6px
+      }
+
+      #musica[hidden] {
+        display: none
+      }
+
+      #musica button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid rgba(240, 200, 130, .35);
+        background: rgba(30, 14, 12, .72);
+        color: #f3d9a4;
+        cursor: pointer
+      }
+
+      #musica button.pausada {
+        opacity: .5
+      }
+
+      #musica input {
+        width: 70px;
+        accent-color: #e6b85c
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id=loader class="fixed inset-0 z-50 flex flex-col items-center justify-center transition-opacity duration-500" style="background:radial-gradient(circle at 50% 42%,#2a1610 0,#160b0b 55%,#0c0709 100%)"><svg class="animate-pulse w-16 h-16 mb-4" viewBox="0 0 48 48" fill=none style="filter:drop-shadow(0 0 10px rgba(255, 190, 90, .45))">
+        <defs>
+          <radialGradient id=cristal cx=0.35 cy=0.3 r=0.8>
+            <stop offset=0 stop-color=#fff0d7 stop-opacity=0.32 />
+            <stop offset=0.6 stop-color=#fff0d7 stop-opacity=0.08 />
+            <stop offset=1 stop-color=#fff0d7 stop-opacity=0.02 />
+          </radialGradient>
+        </defs>
+        <circle cx=24 cy=5.2 r=2.3 stroke=#e6b85c stroke-width=1.2 />
+        <rect x=19.5 y=7.2 width=9 height=5.2 rx=1 fill=#d9a84a />
+        <path d="M21.5 7.6 V12 M24 7.6 V12 M26.5 7.6 V12" stroke=#a87a2e stroke-width=0.8 />
+        <circle cx=24 cy=28 r=15.5 fill=url(#cristal) stroke=#f3d9a4 stroke-width=1.2 />
+        <path d="M13.5 27.5 C 16 23.5, 19 31.5, 22 27 C 24.5 23.2, 27.5 31.8, 30.5 27 C 32 24.8, 33.5 26, 34.5 27.2" stroke=#ffcf6e stroke-width=1.5 stroke-linecap=round />
+        <circle cx=17 cy=35 r=0.8 fill=#ffd27a />
+        <circle cx=21 cy=38.5 r=0.7 fill=#fff3d0 />
+        <circle cx=25.5 cy=36.2 r=0.9 fill=#ffd27a />
+        <circle cx=30 cy=38 r=0.7 fill=#ffd27a />
+        <circle cx=32.5 cy=33.8 r=0.6 fill=#fff3d0 />
+        <circle cx=19.5 cy=33 r=0.5 fill=#fff3d0 />
+        <circle cx=28 cy=33.4 r=0.6 fill=#ffd27a />
+        <ellipse cx=17.5 cy=20 rx=3.4 ry=1.9 fill=#ffffff opacity=0.45 transform="rotate(-35 17.5 20)" />
+      </svg> <span class=tracking-wide style=color:#f3d9a4;font-family:Quicksand,system-ui,sans-serif;font-weight:600>Cargando...</span></div>
+    <div id=container></div>
+    <p id=cargando>Preparando tu esfera…</p>
+    <p id=tarjeta></p>
+    <div id=pista><b></b><span></span></div>
+    <div id=velo></div>
+    <p id=final></p>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.161.0/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+        }
+      }
+    </script><!-- Escena 3D (esfera navideña). LuzDedicacionHydrate() recibe los datos del backend -->
+    <script>
+      // Fecha desde un servidor externo; si falla o tarda, se usa la del dispositivo
+      const fechaServidor = (async () => {
+        try {
+          const corte = new AbortController();
+          const reloj = setTimeout(() => corte.abort(), 2500);
+          const r = await fetch("https://www.cloudflare.com/cdn-cgi/trace", { cache: "no-store", signal: corte.signal });
+          const texto = await r.text();
+          clearTimeout(reloj);
+          const ts = Number((texto.match(/^ts=([\d.]+)/m) || [])[1]);
+          if (ts) return new Date(ts * 1000);
+        } catch (e) {}
+        return new Date();
+      })();
+      let pageTitle = "Una esfera para ti";
+      let introCard = "Te mandé hacer una esfera para el árbol";
+      let ornamentText = "Feliz Navidad";
+      let finalMessage = "Que vengan muchas Navidades más";
+      let dataReady = false;
+      let windowReady = false;
+      let sceneStarted = false;
+      let _applyContent = null;
+
+      function LuzDedicacionHydrate(a) {
+        const b = {};
+        for (const c in a) {
+          b[c] = String(a[c]);
+        }
+        if (b.pageTitle) {
+          pageTitle = b.pageTitle;
+          document.title = pageTitle;
+        }
+        if (b.introCard) {
+          introCard = b.introCard;
+        }
+        if (b.ornamentText) {
+          ornamentText = b.ornamentText;
+        }
+        if (b.finalMessage) {
+          finalMessage = b.finalMessage;
+        }
+        if (sceneStarted && _applyContent) {
+          _applyContent();
+        }
+        dataReady = true;
+        checkAndStart();
+      }
+      window.onload = function() {
+        windowReady = true;
+        checkAndStart();
+      };
+
+      function checkAndStart() {
+        if (dataReady && windowReady && !sceneStarted) {
+          sceneStarted = true;
+          startTemplate();
+        }
+      }
+      async function startTemplate() {
+        const a = await import("three");
+        const {
+          EffectComposer: b
+        } = await import("three/addons/postprocessing/EffectComposer.js");
+        const {
+          RenderPass: c
+        } = await import("three/addons/postprocessing/RenderPass.js");
+        const {
+          UnrealBloomPass: d
+        } = await import("three/addons/postprocessing/UnrealBloomPass.js");
+        const {
+          OutputPass: e
+        } = await import("three/addons/postprocessing/OutputPass.js");
+        const {
+          RoomEnvironment: f
+        } = await import("three/addons/environments/RoomEnvironment.js");
+        const {
+          mergeVertices: g
+        } = await import("three/addons/utils/BufferGeometryUtils.js");
+        const i = {
+          texto: "Feliz Navidad",
+          final: "Que vengan muchas Navidades más"
+        };
+        i.texto = ornamentText;
+        i.final = finalMessage;
+        const j = matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 600;
+        const k = {
+          tarjeta: "Te mandé hacer una esfera para el árbol",
+          pista: j ? "Mantén presionado para pintarla" : "Mantén presionado (clic o espacio) para pintarla",
+          pista2: "o toca una vez y se pinta sola",
+          seguir: "Mantén presionado para seguir pintando",
+          tocar: j ? "Toca tu esfera" : "Haz clic en tu esfera"
+        };
+        k.tarjeta = introCard;
+        const l = await fechaServidor;
+        const m = String(l.getMonth() === 0 ? l.getFullYear() - 1 : l.getFullYear());
+        const n = String(i.texto ?? "").trim().replace(/\s+/g, " ") || "Feliz Navidad";
+        const o = !/\b(19|20)\d\d\b/.test(n);
+        const q = Math.min(devicePixelRatio || 1, j ? 1.5 : 2);
+        const r = 1;
+        let t = q;
+        const u = 0.13;
+        const A = {
+          alto: 2.05,
+          base: 0.32,
+          radio: 0.86
+        };
+        const C = cN => A.radio * P(1 - (cN - A.base) / (A.alto - A.base), 0, 1) + 0.04;
+        const D = {
+          x: 1.08,
+          z: 0.98,
+          alto: 0.72,
+          radio: 0.34
+        };
+        const E = {
+          ancho: 0.44,
+          alto: 0.1,
+          hoyo: 0.018
+        };
+        const F = new a.Vector3(D.x, D.alto + E.alto * 0.4 + E.alto * 0.5 - E.hoyo + u - 0.008, D.z);
+        const G = new a.Vector3(0.05, 0.97, 0);
+        G.z = C(G.y) + 0.035;
+        const H = {
+          x: -0.14,
+          z: 0.5,
+          giro: 0.35
+        };
+        const I = new a.Vector3(H.x, 0.15, H.z + 0.04);
+        const J = {
+          piv: new a.Vector3(H.x + 0.07, 0.37, H.z + 0.15),
+          hilo: 0.09,
+          r: 0.034
+        };
+        const K = 0.3;
+        const L = {
+          brillo: [0.5, 2.3],
+          tapa: [2.8, 3.6],
+          gancho: [3.6, 4],
+          vuelo: [4.4, 6.9],
+          ola: [7.3, 9.9],
+          estrella: 9.9,
+          alejar: [7.6, 11.2],
+          final: 10.6
+        };
+        const M = j ? 420 : 700;
+        const N = j ? 120 : 160;
+        const O = j ? 30 : 42;
+
+        function P(cN, cO, cP) {
+          return Math.max(cO, Math.min(cP, cN));
+        }
+        const Q = (cN, cO, cP) => cN + (cO - cN) * cP;
+        const S = (cN, cO, cP) => {
+          const cQ = P((cP - cN) / (cO - cN), 0, 1);
+          return cQ * cQ * (3 - cQ * 2);
+        };
+        const V = cN => cN < 0.5 ? cN * 4 * cN * cN : 1 - Math.pow(cN * -2 + 2, 3) / 2;
+        const W = cN => {
+          const cO = 1.70158;
+          const cP = cO + 1;
+          return 1 + cP * Math.pow(cN - 1, 3) + cO * Math.pow(cN - 1, 2);
+        };
+        const X = Math.PI * 2;
+        const Y = cN => new a.Color(cN);
+        let Z = 20261206;
+
+        function a0() {
+          Z = Z + 1831565813 | 0;
+          let cN = Math.imul(Z ^ Z >>> 15, Z | 1);
+          cN = cN + Math.imul(cN ^ cN >>> 7, cN | 61) ^ cN;
+          return ((cN ^ cN >>> 14) >>> 0) / 4294967296;
+        }
+        const a1 = (cN, cO) => cN + a0() * (cO - cN);
+        const a2 = document.getElementById("container");
+        const a3 = new a.WebGLRenderer({
+          antialias: false,
+          stencil: false,
+          powerPreference: "high-performance"
+        });
+        a3.setPixelRatio(t);
+        a3.setSize(Math.max(1, innerWidth), Math.max(1, innerHeight));
+        a3.toneMapping = a.ACESFilmicToneMapping;
+        a3.toneMappingExposure = 1.05;
+        a2.appendChild(a3.domElement);
+        const a4 = new a.Scene();
+        a4.background = Y("#0b0608");
+        const a5 = new a.PerspectiveCamera(38, Math.max(1, innerWidth) / Math.max(1, innerHeight), 0.02, 40);
+        const a6 = new b(a3, new a.WebGLRenderTarget(Math.max(1, innerWidth * t), Math.max(1, innerHeight * t), {
+          type: a.HalfFloatType,
+          samples: j ? 2 : 4
+        }));
+        a6.addPass(new c(a4, a5));
+        const a7 = new d(new a.Vector2(Math.max(1, innerWidth), Math.max(1, innerHeight)), 0.55, 0.5, 0.82);
+        a6.addPass(a7);
+        a6.addPass(new e());
+        const a8 = new a.PMREMGenerator(a3);
+        a4.environment = a8.fromScene(new f(a3), 0.04).texture;
+        const a9 = new a.HemisphereLight(10263752, 2757388, 0.3);
+        const aa = new a.SpotLight(16765857, 5, 0, 0.5, 0.85, 1.4);
+        aa.position.set(D.x + 0.9, 2.55, D.z + 1.3);
+        aa.target.position.copy(F);
+        const ab = new a.SpotLight(16762774, 4, 0, 0.7, 1, 1.3);
+        ab.position.set(-0.9, 2.8, 3.4);
+        ab.target.position.set(0, 1, 0);
+        const ac = new a.SpotLight(8823551, 1.6, 0, 0.7, 1, 1.4);
+        ac.position.set(-1.6, 2.1, -1.2);
+        ac.target.position.set(-0.6, 0, 0.6);
+        a4.add(a9, aa, aa.target, ab, ab.target, ac, ac.target);
+        const ad = [
+          [-0.55, 0.5, 0.8, 0.12],
+          [0.65, 0.95, 0.45, 0.4],
+          [-0.45, 1.55, 0.45, 0.75]
+        ].map(([cN, cO, cP, cQ]) => {
+          const cR = new a.PointLight(16758117, 0, 1.7, 1.5);
+          cR.position.set(cN, cO, cP);
+          cR.userData.ord = cQ;
+          a4.add(cR);
+          return cR;
+        });
+        const ae = new a.PointLight(16765562, 0, 1.6, 1.6);
+        ae.position.set(0, A.alto - 0.15, 0.6);
+        a4.add(ae);
+        const af = {
+          uTiempo: {
+            value: 0
+          },
+          uLuces: {
+            value: 0
+          },
+          uOla: {
+            value: -1
+          },
+          uProj: {
+            value: 1
+          }
+        };
+
+        function ag(cN, cO, cP = false) {
+          const cQ = document.createElement("canvas");
+          cQ.width = cN;
+          cQ.height = cO;
+          return [cQ, cQ.getContext("2d", cP ? {
+            willReadFrequently: true
+          } : undefined)];
+        }
+
+        function ah(cN, cO = true) {
+          const cP = new a.CanvasTexture(cN);
+          if (cO) {
+            cP.colorSpace = a.SRGBColorSpace;
+          }
+          cP.anisotropy = 4;
+          return cP;
+        }
+
+        function ai(cN, cO = 128) {
+          const [cP, cQ] = ag(cO, cO);
+          const cR = cQ.createRadialGradient(cO / 2, cO / 2, 0, cO / 2, cO / 2, cO / 2);
+          cN.forEach(([cS, cT]) => cR.addColorStop(cS, cT));
+          cQ.fillStyle = cR;
+          cQ.fillRect(0, 0, cO, cO);
+          return ah(cP);
+        }
+
+        function aj(cN = 512, cO = 6, cP = 4) {
+          const [cQ, cR] = ag(cN, cN);
+          const cS = cN / cO;
+          for (let cU = 0; cU < cO; cU++) {
+            const cV = cU * cS;
+            const cW = a1(0.72, 1);
+            cR.fillStyle = "rgb(" + (cW * 70 | 0) + "," + (cW * 42 | 0) + "," + (cW * 27 | 0) + ")";
+            cR.fillRect(0, cV, cN, cS);
+            for (let cX = 0; cX < 34; cX++) {
+              cR.strokeStyle = "rgba(28,14,8," + a1(0.06, 0.2).toFixed(2) + ")";
+              cR.lineWidth = a1(0.6, 2);
+              const cY = cV + a1(0, cS);
+              const cZ = a1(0.01, 0.03);
+              const d0 = a1(1, 3);
+              cR.beginPath();
+              for (let d1 = 0; d1 <= cN; d1 += 16) {
+                cR.lineTo(d1, cY + Math.sin(d1 * cZ + cX) * d0);
+              }
+              cR.stroke();
+            }
+            cR.fillStyle = "rgba(12,6,3,0.85)";
+            cR.fillRect(0, cV, cN, 2);
+            cR.fillRect(a1(0, cN), cV, 2, cS);
+          }
+          const cT = ah(cQ);
+          cT.wrapS = cT.wrapT = a.RepeatWrapping;
+          cT.repeat.set(cP, cP);
+          return cT;
+        }
+
+        function ak() {
+          const [cN, cO] = ag(256, 256);
+          cO.fillStyle = "#2b1a1d";
+          cO.fillRect(0, 0, 256, 256);
+          for (let cQ = 0; cQ < 256; cQ += 32) {
+            cO.fillStyle = "rgba(255,220,190,0.035)";
+            cO.fillRect(cQ, 0, 14, 256);
+            cO.fillStyle = "rgba(230,180,110,0.07)";
+            cO.fillRect(cQ + 22, 0, 1, 256);
+          }
+          for (let cR = 0; cR < 1600; cR++) {
+            cO.fillStyle = "rgba(0,0,0," + a1(0.02, 0.08).toFixed(2) + ")";
+            cO.fillRect(a1(0, 256), a1(0, 256), 2, 2);
+          }
+          const cP = ah(cN);
+          cP.wrapS = cP.wrapT = a.RepeatWrapping;
+          cP.repeat.set(10, 4);
+          return cP;
+        }
+        const al = {
+          x: -1.55,
+          y: 1.45,
+          z: -1.58,
+          w: 0.95,
+          h: 1.3
+        };
+        const am = "\n    varying vec2 vUv;\n    void main() {\n        vUv = uv;\n        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n    }";
+        const an = "\n    uniform float uTiempo;\n    varying vec2 vUv;\n    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n    float nieve(vec2 uv, float esc, float vel, float t) {\n        vec2 p = uv * esc;\n        p.y += t * vel;\n        p.x += sin(p.y * 0.6 + t * 0.4) * 0.35;\n        vec2 c = floor(p);\n        vec2 f = fract(p) - 0.5;\n        float h = hash(c);\n        vec2 o = vec2(hash(c + 1.3), hash(c + 2.7)) - 0.5;\n        float d = length(f - o * 0.6);\n        return (1.0 - smoothstep(0.0, 0.11, d)) * step(0.4, h);\n    }\n    void main() {\n        vec2 uv = vUv;\n        vec3 col = mix(vec3(0.05, 0.08, 0.2), vec3(0.012, 0.018, 0.06), uv.y);\n        float techo = 0.16 + 0.05 * step(0.5, fract(uv.x * 3.1)) + 0.03 * sin(uv.x * 9.0);\n        col = mix(col, vec3(0.16, 0.18, 0.26), 1.0 - smoothstep(techo - 0.005, techo + 0.005, uv.y));\n        float s = nieve(uv * vec2(0.73, 1.0), 9.0, 1.1, uTiempo) * 0.55 + nieve(uv * vec2(0.73, 1.0) + 3.1, 16.0, 1.6, uTiempo) * 0.35;\n        col += vec3(0.75, 0.8, 0.95) * s;\n        gl_FragColor = vec4(col, 1.0);\n    }";
+        let ao;
+
+        function ap() {
+          const cN = new a.Mesh(new a.PlaneGeometry(16, 16), new a.MeshStandardMaterial({
+            map: aj(512, 6, 6),
+            roughness: 0.62,
+            metalness: 0,
+            envMapIntensity: 0.18,
+            color: 14205616
+          }));
+          cN.rotation.x = -Math.PI / 2;
+          a4.add(cN);
+          const cO = new a.Mesh(new a.PlaneGeometry(16, 6), new a.MeshStandardMaterial({
+            map: ak(),
+            roughness: 0.95,
+            envMapIntensity: 0.12
+          }));
+          cO.position.set(0, 3, -1.6);
+          a4.add(cO);
+          const cP = new a.Mesh(new a.BoxGeometry(16, 0.14, 0.03), new a.MeshStandardMaterial({
+            color: 3810072,
+            roughness: 0.6,
+            envMapIntensity: 0.2
+          }));
+          cP.position.set(0, 0.07, -1.585);
+          a4.add(cP);
+          ao = new a.ShaderMaterial({
+            uniforms: {
+              uTiempo: af.uTiempo
+            },
+            vertexShader: am,
+            fragmentShader: an
+          });
+          const cQ = new a.Mesh(new a.PlaneGeometry(al.w, al.h), ao);
+          cQ.position.set(al.x, al.y, al.z);
+          a4.add(cQ);
+          const cR = new a.MeshStandardMaterial({
+            color: 13616310,
+            roughness: 0.7,
+            envMapIntensity: 0.15
+          });
+          const cS = 0.05;
+          const {
+            x: cT,
+            y: cU,
+            z: cV,
+            w: cW,
+            h: cX
+          } = al;
+          [
+            [0, cX / 2 + cS / 2, cW + cS * 2, cS],
+            [0, -cX / 2 - cS / 2, cW + cS * 2, cS],
+            [-cW / 2 - cS / 2, 0, cS, cX],
+            [cW / 2 + cS / 2, 0, cS, cX],
+            [0, 0.12, cW, 0.03],
+            [0, 0, 0.03, cX]
+          ].forEach(([cZ, d0, d1, d2]) => {
+            const d3 = new a.Mesh(new a.BoxGeometry(d1, d2, 0.05), cR);
+            d3.position.set(cT + cZ, cU + d0, cV + 0.02);
+            a4.add(d3);
+          });
+          const cY = new a.Mesh(new a.BoxGeometry(cW + 0.22, 0.04, 0.16), cR);
+          cY.position.set(cT, cU - cX / 2 - cS - 0.02, cV + 0.07);
+          a4.add(cY);
+        }
+        const aq = new a.MeshStandardMaterial({
+          color: 14464105,
+          metalness: 1,
+          roughness: 0.3,
+          envMapIntensity: 0.4
+        });
+        let ar;
+        let as;
+
+        function at(cN, cO, cP, cQ, cR) {
+          const cS = new a.Mesh(new a.PlaneGeometry(cN * 2, cN * 2), new a.MeshBasicMaterial({
+            map: ar,
+            transparent: true,
+            depthWrite: false,
+            opacity: cO,
+            color: 0
+          }));
+          cS.rotation.x = -Math.PI / 2;
+          cS.position.set(cP, cQ, cR);
+          a4.add(cS);
+          return cS;
+        }
+
+        function au() {
+          const {
+            ancho: cN,
+            alto: cO,
+            hoyo: cP
+          } = E;
+          const cQ = cO * 0.45;
+          const cR = cN / 2 - cQ;
+          const cS = 0.7;
+          let cT = new a.SphereGeometry(0.5, 72, 48);
+          const cU = cT.attributes.position;
+          const cV = new a.Vector3();
+          for (let cW = 0; cW < cU.count; cW++) {
+            cV.fromBufferAttribute(cU, cW);
+            const cX = cV.y >= 0;
+            const cY = Math.acos(P(Math.abs(cV.y) * 2, 0, 1));
+            const cZ = cY / (Math.PI / 2);
+            const d0 = Math.atan2(cV.z, cV.x);
+            const d1 = Math.pow(Math.pow(Math.abs(Math.cos(d0)), 4) + Math.pow(Math.abs(Math.sin(d0)), 4), -0.25);
+            const d2 = cO / 2 * 0.7;
+            let d3;
+            let d4;
+            if (cZ <= cS) {
+              d3 = cZ / cS * cR;
+              d4 = cO / 2 * (1 - d3 / cR * 0.3 * (d3 / cR));
+              if (cX) {
+                d4 -= cP * Math.exp(-(d3 / 0.075) * (d3 / 0.075));
+              }
+            } else {
+              const d5 = (cZ - cS) / (1 - cS) * Math.PI / 2;
+              d3 = cR + cQ * Math.sin(d5);
+              d4 = d2 * Math.cos(d5);
+            }
+            if (!cX) {
+              d4 = -d4 * 0.8;
+            }
+            cU.setXYZ(cW, Math.cos(d0) * d3 * d1, d4, Math.sin(d0) * d3 * d1);
+          }
+          cT.deleteAttribute("normal");
+          cT.deleteAttribute("uv");
+          cT = g(cT, 0.00001);
+          cT.computeVertexNormals();
+          return cT;
+        }
+
+        function av() {
+          const cN = new a.MeshStandardMaterial({
+            map: aj(256, 3, 1),
+            roughness: 0.42,
+            envMapIntensity: 0.3,
+            color: 14730928
+          });
+          const cO = new a.Mesh(new a.CylinderGeometry(D.radio, D.radio * 0.98, 0.035, 48), cN);
+          cO.position.set(D.x, D.alto - 0.0175, D.z);
+          const cP = new a.Mesh(new a.CylinderGeometry(0.032, 0.05, D.alto - 0.07, 16), cN);
+          cP.position.set(D.x, (D.alto - 0.07) / 2 + 0.035, D.z);
+          const cQ = new a.Mesh(new a.CylinderGeometry(0.19, 0.22, 0.035, 32), cN);
+          cQ.position.set(D.x, 0.0175, D.z);
+          a4.add(cO, cP, cQ);
+          at(0.5, 0.75, D.x, 0.003, D.z);
+          const cR = new a.MeshPhysicalMaterial({
+            color: 4720666,
+            roughness: 0.9,
+            sheen: 1,
+            sheenRoughness: 0.45,
+            sheenColor: 12073039,
+            envMapIntensity: 0.12
+          });
+          const cS = new a.Mesh(au(), cR);
+          cS.position.set(D.x, D.alto + E.alto * 0.4, D.z);
+          cS.rotation.y = 0.35;
+          a4.add(cS);
+          const cT = [];
+          for (let cV = 0; cV < 96; cV++) {
+            const cW = cV / 96 * X;
+            const cX = Math.pow(Math.pow(Math.abs(Math.cos(cW)), 4) + Math.pow(Math.abs(Math.sin(cW)), 4), -0.25);
+            cT.push(new a.Vector3(Math.cos(cW) * cX * (E.ancho / 2 + 0.002), 0, Math.sin(cW) * cX * (E.ancho / 2 + 0.002)));
+          }
+          const cU = new a.Mesh(new a.TubeGeometry(new a.CatmullRomCurve3(cT, true), 192, 0.0075, 8, true), aq);
+          cU.position.copy(cS.position);
+          cU.rotation.y = cS.rotation.y;
+          a4.add(cU);
+        }
+
+        function aw() {
+          const cN = 128;
+          const cO = 256;
+          const [cP, cQ] = ag(cN, cO);
+          cQ.lineCap = "round";
+          const cR = [
+            [24, 66, 38],
+            [32, 84, 46],
+            [20, 56, 34],
+            [44, 100, 54],
+            [28, 74, 40]
+          ];
+          for (let cS = 0; cS < 2; cS++) {
+            for (let cT = cO - 6; cT > 6; cT -= cS ? 3.1 : 2.3) {
+              const cU = 1 - cT / cO;
+              for (const cV of [-1, 1]) {
+                const cW = (1 - cU * 0.7) * 54 * a1(0.75, 1.05) * (cS ? 0.72 : 1);
+                const cX = a1(0.75, 1.1);
+                const [cY, cZ, d0] = cR[a0() * cR.length | 0];
+                const d1 = cS ? 1.3 : 1;
+                cQ.strokeStyle = "rgb(" + (cY * d1 | 0) + "," + (cZ * d1 | 0) + "," + (d0 * d1 | 0) + ")";
+                cQ.lineWidth = cS ? 1.6 : 2.3;
+                cQ.beginPath();
+                const d2 = cN / 2 + cV * 2;
+                cQ.moveTo(d2, cT);
+                cQ.lineTo(d2 + cV * Math.sin(cX) * cW, cT - Math.cos(cX) * cW);
+                cQ.stroke();
+              }
+            }
+          }
+          cQ.strokeStyle = "#3a2a1a";
+          cQ.lineWidth = 3;
+          cQ.beginPath();
+          cQ.moveTo(cN / 2, cO);
+          cQ.lineTo(cN / 2, 4);
+          cQ.stroke();
+          return ah(cP);
+        }
+        const ax = 0.22;
+
+        function ay() {
+          const cN = new a.PlaneGeometry(1, 1, 2, 8);
+          cN.translate(0, 0.5, 0);
+          cN.rotateZ(-Math.PI / 2);
+          cN.rotateX(-Math.PI / 2);
+          const cO = cN.attributes.position;
+          for (let cP = 0; cP < cO.count; cP++) {
+            const cQ = cO.getX(cP);
+            const cR = cO.getZ(cP);
+            cO.setY(cP, -ax * cQ * cQ - cR * 0.16 * cR);
+          }
+          cN.computeVertexNormals();
+          return cN;
+        }
+        const az = new a.Vector3();
+        const aA = new a.Matrix4();
+        const aB = new a.Quaternion();
+        const aC = new a.Euler(0, 0, 0, "YZX");
+        const aD = new a.Vector3();
+        const aE = new a.Vector3();
+        const aF = new a.Vector3();
+
+        function aG(cN, cO, cP) {
+          aE.subVectors(cP, cO);
+          const cQ = P(aD.subVectors(cN, cO).dot(aE) / aE.lengthSq(), 0, 1);
+          return aD.copy(cO).addScaledVector(aE, cQ).distanceTo(cN);
+        }
+
+        function aH(cN, cO, cP) {
+          aC.set(0, cN.yaw, cN.pitch);
+          aB.setFromEuler(aC);
+          cP.set(cO * cN.L, -ax * cO * cO * cN.L, 0).applyQuaternion(aB);
+          return cP.add(aF.set(Math.cos(cN.yaw) * 0.03, cN.y, -Math.sin(cN.yaw) * 0.03));
+        }
+
+        function aI() {
+          const cN = [];
+          const cO = j ? 24 : 30;
+          for (let d3 = 0; d3 < cO; d3++) {
+            const d4 = d3 / (cO - 1);
+            const d5 = Q(A.base, A.alto - 0.1, d4);
+            const d6 = Math.round(Q(11, 4, d4));
+            for (let d7 = 0; d7 < d6; d7++) {
+              const d8 = d7 / d6 * X + d3 * 2.399 + a1(-0.25, 0.25);
+              const d9 = d5 + a1(-0.025, 0.025);
+              const da = C(d9) * a1(0.92, 1.08) + 0.02;
+              const db = Q(-0.3, 0.42, d4) + a1(-0.1, 0.1);
+              cN.push({
+                y: d9,
+                yaw: d8,
+                pitch: db,
+                L: da,
+                W: P(da * 0.62, 0.1, 0.32),
+                tono: a1(0.8, 1.12)
+              });
+              if (d4 < 0.85 && a0() < 0.8) {
+                cN.push({
+                  y: d9 + a1(-0.04, 0.04),
+                  yaw: d8 + a1(0.3, 0.6),
+                  pitch: db + 0.15,
+                  L: da * a1(0.45, 0.65),
+                  W: P(da * 0.45, 0.08, 0.22),
+                  tono: a1(0.45, 0.65)
+                });
+              }
+            }
+          }
+          for (let dc = 0; dc < 5; dc++) {
+            cN.push({
+              y: A.alto - 0.14,
+              yaw: dc / 5 * X,
+              pitch: 1.1,
+              L: 0.2,
+              W: 0.1,
+              tono: 1
+            });
+          }
+          const cP = G.clone().add(new a.Vector3(0, 0.26, 0));
+          const cQ = new a.Vector3();
+          for (const dd of cN) {
+            for (let de = 0.15; de <= 1; de += 0.04) {
+              aH(dd, de, cQ);
+              const df = dd.W * 0.35;
+              if (cQ.distanceTo(G) < u + 0.05 + df || aG(cQ, G, cP) < 0.045 + df || cQ.distanceTo(I) < 0.21 + df) {
+                dd.L *= Math.max(0, de - 0.08);
+                break;
+              }
+            }
+          }
+          const cR = Math.hypot(az.x, az.z);
+          const cS = {
+            y: 0,
+            yaw: Math.atan2(-az.z, az.x),
+            pitch: 0.12,
+            L: cR + 0.1,
+            W: 0.2,
+            tono: 1.05
+          };
+          aH(cS, cR / cS.L, cQ);
+          cS.y = az.y - 0.004 - cQ.y;
+          cN.push(cS);
+          const cT = cN.filter(dg => dg.L > 0.05);
+          const cU = new a.MeshStandardMaterial({
+            map: aw(),
+            alphaTest: 0.42,
+            side: a.DoubleSide,
+            roughness: 0.82,
+            metalness: 0,
+            envMapIntensity: 0.15
+          });
+          const cV = new a.InstancedMesh(ay(), cU, cT.length * 2);
+          const cW = new a.Color();
+          let cX = 0;
+          for (const dg of cT) {
+            for (const dh of [-0.5, 0.5]) {
+              aC.set(dh + a1(-0.15, 0.15), dg.yaw, dg.pitch);
+              aB.setFromEuler(aC);
+              aA.compose(aF.set(Math.cos(dg.yaw) * 0.03, dg.y, -Math.sin(dg.yaw) * 0.03), aB, aD.set(dg.L, dg.L, dg.W));
+              cV.setMatrixAt(cX, aA);
+              cW.setRGB(dg.tono * a1(0.92, 1.02), dg.tono, dg.tono * a1(0.9, 1));
+              cV.setColorAt(cX++, cW);
+            }
+          }
+          a4.add(cV);
+          const cY = new a.MeshStandardMaterial({
+            color: 3876376,
+            roughness: 0.9,
+            envMapIntensity: 0.1
+          });
+          const cZ = new a.Mesh(new a.CylinderGeometry(0.035, 0.06, A.alto - 0.1, 10), cY);
+          cZ.position.y = (A.alto - 0.1) / 2;
+          const d0 = new a.Vector3(0, cS.y, 0);
+          const d1 = az.clone().add(new a.Vector3(0, -0.004, 0));
+          d1.addScaledVector(new a.Vector3().subVectors(d1, d0).setY(0).normalize(), 0.05);
+          const d2 = new a.Mesh(new a.CylinderGeometry(0.0035, 0.006, d0.distanceTo(d1), 6), cY);
+          d2.position.copy(d0).lerp(d1, 0.5);
+          d2.quaternion.setFromUnitVectors(new a.Vector3(0, 1, 0), new a.Vector3().subVectors(d1, d0).normalize());
+          a4.add(cZ, d2);
+          at(1.15, 0.7, 0, 0.002, 0);
+        }
+        const aJ = "\n    uniform float uOla;\n    uniform float uOla2;\n    uniform float uMorse;\n    uniform float uTiempo;\n    float brillo(float ord, float fase) {\n        float d = uOla - ord;\n        float on = clamp(d / 0.03, 0.0, 1.0);\n        float flash = on * exp(-max(d, 0.0) * 9.0);\n        float tw = 0.8 + 0.2 * sin(uTiempo * (1.1 + fase) + fase * 7.0);\n        float d2 = (uOla2 - ord) * 14.0;\n        if (uMorse >= 0.0) return on * uMorse * 1.8;\n        return on * (tw + flash * 1.4 + exp(-d2 * d2) * 1.2);\n    }";
+        const aK = "\n    attribute vec3 aColor;\n    attribute float aOrd;\n    attribute float aFase;\n    varying vec3 vCol;\n    varying float vOn;\n    varying vec3 vN;\n    varying vec3 vV;\n    " + aJ + "\n    void main() {\n        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);\n        vN = normalize(normalMatrix * mat3(instanceMatrix) * normal);\n        vV = -mv.xyz;\n        vCol = aColor;\n        vOn = brillo(aOrd, aFase);\n        gl_Position = projectionMatrix * mv;\n    }";
+        const aL = "\n    varying vec3 vCol;\n    varying float vOn;\n    varying vec3 vN;\n    varying vec3 vV;\n    void main() {\n        float ndv = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0);\n        vec3 apagado = vCol * (0.035 + 0.05 * ndv);\n        vec3 prendido = vCol * (0.8 + 1.8 * ndv);\n        gl_FragColor = vec4(apagado + (prendido - apagado) * vOn, 1.0);\n    }";
+        const aM = "\n    attribute vec3 aColor;\n    attribute float aOrd;\n    attribute float aFase;\n    uniform float uProj;\n    uniform float uTam;\n    varying vec3 vCol;\n    " + aJ + "\n    void main() {\n        vec4 mv = modelViewMatrix * vec4(position, 1.0);\n        float b = brillo(aOrd, aFase);\n        vCol = aColor * b;\n        gl_PointSize = b > 0.001 ? uTam * uProj / -mv.z : 0.0;\n        gl_Position = projectionMatrix * mv;\n    }";
+        const aN = "\n    varying vec3 vCol;\n    void main() {\n        float d = length(gl_PointCoord - 0.5) * 2.0;\n        float a = max(1.0 - d, 0.0);\n        a = a * a * (0.3 + 0.7 * a);\n        gl_FragColor = vec4(vCol * a * 0.5, 1.0);\n    }";
+        const aO = {
+          uOla: af.uOla,
+          uOla2: {
+            value: -1
+          },
+          uMorse: {
+            value: -1
+          },
+          uTiempo: af.uTiempo,
+          uProj: af.uProj,
+          uTam: {
+            value: 0.085
+          }
+        };
+
+        function aP() {
+          const cN = [];
+          const cO = [0];
+          const cP = 7.5;
+          for (let d3 = 0; d3 <= 3000; d3++) {
+            const d4 = d3 / 3000;
+            const d5 = Q(A.base + 0.05, A.alto - 0.16, d4);
+            const d6 = d4 * cP * X + 0.6;
+            const d7 = C(d5) * 0.9;
+            cN.push(new a.Vector3(Math.cos(d6) * d7, d5, Math.sin(d6) * d7));
+            if (d3) {
+              cO.push(cO[d3 - 1] + cN[d3].distanceTo(cN[d3 - 1]));
+            }
+          }
+          const cQ = cO[cO.length - 1];
+          const cR = ["#ffc77a", "#ffc77a", "#ffdcaa", "#ff4a4a", "#4dff8a", "#5c9fff", "#ffe066", "#ff7ad0"].map(Y);
+          const cS = new Float32Array(N * 3);
+          const cT = new Float32Array(N * 3);
+          const cU = new Float32Array(N);
+          const cV = new Float32Array(N);
+          const cW = new a.SphereGeometry(0.011, 10, 8);
+          cW.scale(1, 1.4, 1);
+          let cX = 0;
+          const cY = new a.Vector3();
+          for (let d8 = 0; d8 < N; d8++) {
+            const d9 = (d8 + 0.5) / N * cQ;
+            while (cX < cO.length - 2 && cO[cX + 1] < d9) {
+              cX++;
+            }
+            cY.copy(cN[cX]);
+            for (let db = 0; db < 8 && cY.distanceTo(G) < u + 0.025; db++) {
+              cY.multiplyScalar(0.92);
+            }
+            cS.set([cY.x, cY.y, cY.z], d8 * 3);
+            const da = cR[a0() * cR.length | 0];
+            cT.set([da.r, da.g, da.b], d8 * 3);
+            cU[d8] = d8 / (N - 1);
+            cV[d8] = a0();
+          }
+          const cZ = new a.ShaderMaterial({
+            uniforms: aO,
+            vertexShader: aK,
+            fragmentShader: aL
+          });
+          const d0 = new a.InstancedMesh(cW, cZ, N);
+          for (let dc = 0; dc < N; dc++) {
+            aA.makeTranslation(cS[dc * 3], cS[dc * 3 + 1], cS[dc * 3 + 2]);
+            d0.setMatrixAt(dc, aA);
+          }
+          cW.setAttribute("aColor", new a.InstancedBufferAttribute(cT, 3));
+          cW.setAttribute("aOrd", new a.InstancedBufferAttribute(cU, 1));
+          cW.setAttribute("aFase", new a.InstancedBufferAttribute(cV, 1));
+          a4.add(d0);
+          const d1 = new a.BufferGeometry();
+          d1.setAttribute("position", new a.BufferAttribute(cS, 3));
+          d1.setAttribute("aColor", new a.BufferAttribute(cT, 3));
+          d1.setAttribute("aOrd", new a.BufferAttribute(cU, 1));
+          d1.setAttribute("aFase", new a.BufferAttribute(cV, 1));
+          const d2 = new a.Points(d1, new a.ShaderMaterial({
+            uniforms: aO,
+            vertexShader: aM,
+            fragmentShader: aN,
+            transparent: true,
+            depthWrite: false,
+            blending: a.AdditiveBlending
+          }));
+          d2.renderOrder = 8;
+          a4.add(d2);
+        }
+        const aQ = new a.Vector3();
+        const aR = new a.Vector3();
+
+        function aS(cN, cO) {
+          const cP = 0.72;
+          aQ.copy(c0).negate();
+          aR.subVectors(cN, F);
+          const cQ = aR.dot(aQ);
+          if (cQ <= 0) {
+            return false;
+          }
+          const cR = aR.addScaledVector(aQ, -cQ).length() - cO;
+          return cR < (cP + cQ) * (u / cP) * 1.9;
+        }
+
+        function aT() {
+          const cN = ["#9e1428", "#c9973a", "#e8dcc4", "#7a0f1f", "#d8b064", "#b9c0ca"].map(Y);
+          const cO = new a.InstancedMesh(new a.SphereGeometry(1, 24, 16), new a.MeshStandardMaterial({
+            color: 16777215,
+            metalness: 0.7,
+            roughness: 0.2,
+            envMapIntensity: 0.5
+          }), O);
+          const cP = new a.InstancedMesh(new a.CylinderGeometry(1, 1, 1, 10), aq, O);
+          const cQ = [];
+          for (let cR = 0; cQ.length < O && cR < 4000; cR++) {
+            const cS = a1(0.45, 1.82);
+            const cT = a1(0, X);
+            const cU = Q(0.048, 0.03, (cS - 0.45) / 1.4);
+            const cV = C(cS) * 0.94;
+            const cW = new a.Vector3(Math.cos(cT) * cV, cS - 0.02, Math.sin(cT) * cV);
+            if (cW.distanceTo(G) < u + cU + 0.1 || cW.distanceTo(I) < 0.32 || aS(cW, cU)) {
+              continue;
+            }
+            if (cQ.some(cX => cX.p.distanceTo(cW) < cX.s + cU + 0.09)) {
+              continue;
+            }
+            cQ.push({
+              p: cW,
+              s: cU
+            });
+          }
+          cQ.forEach(({
+            p: cX,
+            s: cY
+          }, cZ) => {
+            aA.compose(cX, aB.identity(), aD.set(cY, cY, cY));
+            cO.setMatrixAt(cZ, aA);
+            cO.setColorAt(cZ, cN[cZ % cN.length]);
+            aA.compose(aF.copy(cX).add(aE.set(0, cY * 0.98, 0)), aB.identity(), aD.set(cY * 0.26, cY * 0.2, cY * 0.26));
+            cP.setMatrixAt(cZ, aA);
+          });
+          cO.count = cP.count = cQ.length;
+          a4.add(cO, cP);
+        }
+        let aU;
+        let aV;
+        let aW;
+        let aX;
+        let aY;
+
+        function aZ() {
+          const cN = new a.Shape();
+          for (let cS = 0; cS < 10; cS++) {
+            const cT = Math.PI / 2 + cS * Math.PI / 5;
+            const cU = cS % 2 ? 0.046 : 0.115;
+            if (cS) {
+              cN.lineTo(Math.cos(cT) * cU, Math.sin(cT) * cU);
+            } else {
+              cN.moveTo(Math.cos(cT) * cU, Math.sin(cT) * cU);
+            }
+          }
+          const cO = new a.ExtrudeGeometry(cN, {
+            depth: 0.022,
+            bevelEnabled: true,
+            bevelThickness: 0.012,
+            bevelSize: 0.01,
+            bevelSegments: 2
+          });
+          cO.center();
+          aV = new a.MeshStandardMaterial({
+            color: 15121762,
+            metalness: 0.6,
+            roughness: 0.45,
+            emissive: 16754224,
+            emissiveIntensity: 0,
+            envMapIntensity: 0.5
+          });
+          aU = new a.Mesh(cO, aV);
+          aU.position.set(0, A.alto + 0.08, 0);
+          aW = new a.Sprite(new a.SpriteMaterial({
+            map: as,
+            color: 16761690,
+            blending: a.AdditiveBlending,
+            depthWrite: false,
+            transparent: true,
+            opacity: 0
+          }));
+          aW.scale.setScalar(0.5);
+          aW.position.copy(aU.position);
+          aW.renderOrder = 9;
+          const cP = new a.Shape();
+          const cQ = 0.0105;
+          cP.moveTo(0, cQ * -9);
+          cP.bezierCurveTo(cQ * -2, cQ * -6, cQ * -10, cQ * -2, cQ * -10, cQ * 3);
+          cP.bezierCurveTo(cQ * -10, cQ * 8, cQ * -4, cQ * 10, 0, cQ * 6);
+          cP.bezierCurveTo(cQ * 4, cQ * 10, cQ * 10, cQ * 8, cQ * 10, cQ * 3);
+          cP.bezierCurveTo(cQ * 10, cQ * -2, cQ * 2, cQ * -6, 0, cQ * -9);
+          const cR = new a.ExtrudeGeometry(cP, {
+            depth: 0.022,
+            bevelEnabled: true,
+            bevelThickness: 0.012,
+            bevelSize: 0.01,
+            bevelSegments: 3,
+            curveSegments: 16
+          });
+          cR.center();
+          aY = new a.MeshStandardMaterial({
+            color: 16743050,
+            metalness: 0.5,
+            roughness: 0.4,
+            emissive: 16726620,
+            emissiveIntensity: 0,
+            envMapIntensity: 0.5
+          });
+          aX = new a.Mesh(cR, aY);
+          aX.position.copy(aU.position);
+          aX.scale.setScalar(0.001);
+          a4.add(aU, aW, aX);
+        }
+
+        function b0() {
+          const cN = new a.Mesh(new a.CircleGeometry(0.95, 64), new a.MeshPhysicalMaterial({
+            color: 6950428,
+            roughness: 0.9,
+            sheen: 1,
+            sheenColor: 16743822,
+            sheenRoughness: 0.45,
+            envMapIntensity: 0.2
+          }));
+          cN.rotation.x = -Math.PI / 2;
+          cN.position.y = 0.004;
+          const cO = new a.Mesh(new a.TorusGeometry(0.95, 0.026, 8, 72), new a.MeshPhysicalMaterial({
+            color: 15854820,
+            roughness: 0.95,
+            sheen: 1,
+            sheenColor: 16777215,
+            sheenRoughness: 0.8,
+            envMapIntensity: 0.2
+          }));
+          cO.rotation.x = Math.PI / 2;
+          cO.position.y = 0.012;
+          a4.add(cN, cO);
+          const cP = [
+            [-0.44, 0.56, 0.3, 0.22, 0.26, "#8c1526", "#e0b864", 0.3],
+            [0.36, 0.62, 0.24, 0.3, 0.24, "#e9dcc0", "#9b1c2c", -0.4],
+            [0.12, 0.84, 0.2, 0.14, 0.2, "#1d5838", "#f1e7d4", 0.15],
+            [0.66, 0.2, 0.26, 0.18, 0.3, "#c99a45", "#7d1020", 0.7],
+            [-0.68, 0.1, 0.22, 0.26, 0.22, "#f0e9dd", "#a51d2f", -0.2]
+          ];
+          for (const [cQ, cR, cS, cT, cU, cV, cW, cX] of cP) {
+            const cY = new a.Group();
+            const cZ = new a.MeshStandardMaterial({
+              color: Y(cV),
+              roughness: 0.55,
+              envMapIntensity: 0.25
+            });
+            const d0 = new a.MeshStandardMaterial({
+              color: Y(cW),
+              roughness: 0.35,
+              metalness: 0.3,
+              envMapIntensity: 0.4
+            });
+            const d1 = new a.Mesh(new a.BoxGeometry(cS, cT, cU), cZ);
+            const d2 = new a.Mesh(new a.BoxGeometry(cS * 1.01, cT * 1.01, 0.035), d0);
+            const d3 = new a.Mesh(new a.BoxGeometry(0.035, cT * 1.01, cU * 1.01), d0);
+            d1.position.y = d2.position.y = d3.position.y = cT / 2;
+            cY.add(d1, d2, d3);
+            for (const d4 of [-1, 1]) {
+              const d5 = new a.Mesh(new a.TorusGeometry(0.032, 0.009, 6, 16), d0);
+              d5.position.set(d4 * 0.028, cT + 0.026, 0);
+              d5.rotation.z = -d4 * 0.6;
+              cY.add(d5);
+            }
+            cY.position.set(cQ, 0.006, cR);
+            cY.rotation.y = cX;
+            a4.add(cY);
+          }
+        }
+        const b1 = "\n    uniform float uLuces;\n    float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n    float p32(float x) { x = x * x; x = x * x; x = x * x; x = x * x; return x * x; }\n    vec3 entorno(vec3 r, float mate) {\n        vec3 c = mix(vec3(0.045, 0.022, 0.016), vec3(0.012, 0.012, 0.024), smoothstep(-0.35, 0.45, r.y));\n        float d1 = max(dot(r, normalize(vec3(0.55, 0.62, 0.56))), 0.0);\n        float d2 = max(dot(r, normalize(vec3(-0.78, 0.3, -0.5))), 0.0);\n        float n1 = p32(d1), n2 = p32(d2);\n        float b1 = n1 * n1 * n1 * n1;\n        float b2 = n2 * n2 * n2 * n2;\n        c += vec3(1.0, 0.8, 0.55) * mix(b1 * 5.0 + n1 * 0.25, d1 * d1 * d1 * 0.55, mate);\n        c += vec3(0.45, 0.58, 1.0) * mix(b2 * 1.6 + n2 * 0.1, d2 * d2 * 0.16, mate);\n        if (uLuces > 0.0) {\n            vec2 hz = dot(r.xz, r.xz) < 1e-8 ? vec2(0.0, 1.0) : r.xz;\n            vec2 sp = vec2(atan(hz.x, hz.y) * 3.0, r.y * 5.0);\n            vec2 ce = floor(sp);\n            vec2 f = fract(sp) - 0.5;\n            float h = hash2(ce);\n            vec2 o = vec2(hash2(ce + 3.1), hash2(ce + 7.7)) - 0.5;\n            float pt = (1.0 - smoothstep(0.0, 0.09 + 0.15 * mate, length(f - o * 0.6))) * step(0.4, h);\n            vec3 cc = mix(vec3(1.0, 0.68, 0.32), vec3(1.0, 0.28, 0.25), step(0.75, h));\n            cc = mix(cc, vec3(0.35, 1.0, 0.5), step(0.88, h));\n            c += cc * pt * uLuces * mix(1.3, 0.22, mate) + vec3(1.0, 0.62, 0.3) * uLuces * 0.06 * mate;\n        }\n        return c;\n    }";
+        const b2 = "\n    varying vec3 vNw;\n    varying vec3 vPw;\n    varying vec3 vLoc;\n    void main() {\n        vLoc = position;\n        vec4 w = modelMatrix * vec4(position, 1.0);\n        vPw = w.xyz;\n        vNw = normalize(mat3(modelMatrix) * normal);\n        gl_Position = projectionMatrix * viewMatrix * w;\n    }";
+        const b3 = "\n    " + b1 + "\n    uniform float uLado;\n    varying vec3 vNw;\n    varying vec3 vPw;\n    void main() {\n        vec3 N = normalize(vNw) * uLado;\n        vec3 V = normalize(cameraPosition - vPw);\n        float f = 1.0 - clamp(dot(N, V), 0.0, 1.0);\n        float f2 = f * f;\n        float fr = 0.04 + 0.96 * f2 * f2 * f;\n        vec3 col = entorno(reflect(-V, N), 0.0) * (0.08 + 2.2 * fr);\n        float borde = smoothstep(0.55, 1.0, f);\n        col += vec3(0.06, 0.05, 0.045) * borde;\n        gl_FragColor = vec4(col, (uLado > 0.0 ? 0.16 : 0.04) + 0.5 * borde * borde);\n    }";
+        const b4 = "\n    uniform sampler2D uTinta;\n    uniform float uProg;\n    uniform float uBrillo;\n    uniform float uSeco;\n    uniform float uTexel;\n    uniform float uTiempo;\n    uniform vec4 uLin[6];\n    uniform vec2 uRan[6];\n    uniform vec3 uEjeX;\n    uniform vec3 uEjeY;\n    " + b1 + "\n    varying vec3 vNw;\n    varying vec3 vPw;\n    varying vec3 vLoc;\n    void main() {\n        vec2 d = vLoc.xy / " + u.toFixed(4) + ";\n        vec2 uv = d * 0.5 + 0.5;\n        vec4 tx = texture2D(uTinta, uv);\n        float m = tx.r;\n        if (m < 0.03) discard;\n        float li = floor(tx.g / max(tx.r, 0.02) * 6.375 + 0.5) - 1.0;\n        vec4 L = uLin[0];\n        vec2 Ra = uRan[0];\n        for (int i = 1; i < 6; i++) {\n            if (abs(float(i) - li) < 0.5) { L = uLin[i]; Ra = uRan[i]; }\n        }\n        float xs = d.x - (d.y - L.z) * L.w;\n        float ord = mix(Ra.x, Ra.y, clamp((xs - L.x) / max(L.y - L.x, 0.001), 0.0, 1.0));\n        float a = m * clamp((uProg - ord) / 0.004 + 0.5, 0.0, 1.0);\n        if (a < 0.02) discard;\n        float fresco = (1.0 - clamp((uProg - ord) / 0.05, 0.0, 1.0)) * (1.0 - uSeco);\n        float mx = texture2D(uTinta, uv + vec2(uTexel, 0.0)).r - texture2D(uTinta, uv - vec2(uTexel, 0.0)).r;\n        float my = texture2D(uTinta, uv + vec2(0.0, uTexel)).r - texture2D(uTinta, uv - vec2(0.0, uTexel)).r;\n        float lado = gl_FrontFacing ? 1.0 : -1.0;\n        vec3 N = normalize((normalize(vNw) - (uEjeX * mx + uEjeY * my) * 0.9) * lado);\n        vec3 V = normalize(cameraPosition - vPw);\n        vec3 r = reflect(-V, N);\n        vec3 oro = vec3(1.0, 0.7, 0.3);\n        float f = 1.0 - clamp(dot(N, V), 0.0, 1.0);\n        float f5 = f * f;\n        f5 = f5 * f5 * f;\n        vec3 F = oro + (vec3(1.0) - oro) * f5;\n        vec3 col = F * (0.16 + entorno(r, 0.55) * 1.6 + uLuces * 0.06);\n        col += F * entorno(r, 0.0) * 0.35 * (1.0 + fresco * 2.0);\n        col *= 0.5 + 0.5 * smoothstep(0.3, 0.85, m);\n        col = mix(col, col * 1.25 + vec3(0.05, 0.03, 0.0), fresco * 0.5);\n        vec2 gc = floor(uv * 380.0);\n        float h = hash2(gc);\n        float sp = fract(h * 7.31 + dot(r, vec3(2.3, 1.7, 1.1)) * 1.4 + uTiempo * 0.12);\n        float conBrillo = clamp((uBrillo - d.x) * 5.0, 0.0, 1.0);\n        col += vec3(1.0, 0.9, 0.65) * smoothstep(0.955, 1.0, sp) * step(0.45, h) * conBrillo * 2.4;\n        col += oro * conBrillo * 0.05;\n        if (!gl_FrontFacing) col *= 0.55;\n        gl_FragColor = vec4(col, a);\n    }";
+        const b5 = {
+          S: 1024,
+          lineas: [],
+          muestras: [],
+          tex: null
+        };
+        const b6 = cN => cN.toFixed(1) + "px \"Great Vibes\", \"Segoe Script\", \"Brush Script MT\", cursive";
+        const b7 = cN => "600 " + cN.toFixed(1) + "px \"Cormorant Garamond\", Georgia, serif";
+        const b8 = 0.36;
+        const b9 = 64;
+
+        function ba(cN, cO) {
+          const cP = cN.length;
+          const cQ = [];
+          if (cO === 1) {
+            return [
+              [cN.join(" ")]
+            ];
+          }
+          if (cO === 2) {
+            for (let cR = 1; cR < cP; cR++) {
+              cQ.push([cN.slice(0, cR).join(" "), cN.slice(cR).join(" ")]);
+            }
+            return cQ;
+          }
+          for (let cS = 1; cS < cP - 1; cS++) {
+            for (let cT = cS + 1; cT < cP; cT++) {
+              cQ.push([cN.slice(0, cS).join(" "), cN.slice(cS, cT).join(" "), cN.slice(cT).join(" ")]);
+            }
+          }
+          return cQ;
+        }
+
+        function bb(cN, cO, cP, cQ) {
+          const cR = b5.S;
+          const cS = cR * 0.8 / 2;
+          const cT = cN.length;
+          const cU = cP * 0.95;
+          const cV = cP * 0.22;
+          const cW = P(cP * 0.42, cR * 0.035, cR * 0.075);
+          const cX = cT * cU + cP * 0.1 + cV + (o ? cP * 0.14 + cW : 0);
+          const cY = -cX / 2 - cR * 0.03;
+          const cZ = d2 => Math.abs(d2) >= cS ? 0 : Math.sqrt(cS * cS - d2 * d2);
+          const d0 = {
+            f: cP,
+            lh: cU,
+            hs: cV,
+            fa: cW,
+            base: [],
+            ok: true
+          };
+          let d1 = 0;
+          for (let d2 = 0; d2 < cT; d2++) {
+            const d3 = cY + d2 * cU + cU * 0.72;
+            d0.base.push(d3);
+            const d4 = Math.max(Math.abs(d3 - cP * 0.7), Math.abs(d3 + cP * 0.25));
+            if (cO[d2] * cP / 2 + cP * 0.06 > cZ(d4) * 0.96) {
+              d0.ok = false;
+            }
+            d1 = Math.max(d1, cO[d2] * cP);
+          }
+          d0.ys = cY + cT * cU + cP * 0.1 + cV / 2;
+          d0.ws = Math.min(d1 * 0.72, cZ(Math.abs(d0.ys) + cV / 2) * 1.8);
+          if (d0.ws < cP * 0.8) {
+            d0.ok = false;
+          }
+          if (o) {
+            d0.ya = d0.ys + cV / 2 + cP * 0.14 + cW * 0.72;
+            if ((cQ * cW + cW * 1.4) / 2 > cZ(Math.abs(d0.ya) + cW * 0.1) * 0.95) {
+              d0.ok = false;
+            }
+          }
+          return d0;
+        }
+
+        function bc() {
+          const cN = b5.S;
+          const [cO, cP] = ag(cN, cN, true);
+          const cQ = n.split(" ");
+          cP.font = b6(100);
+          const cR = dg => cP.measureText(dg).width / 100;
+          cP.font = b7(100);
+          const cS = cP.measureText(m).width / 100 + 0.1;
+          let cT = null;
+          for (let dg = 1; dg <= Math.min(3, cQ.length); dg++) {
+            for (const dh of ba(cQ, dg)) {
+              const di = dh.map(cR);
+              let dj = 8;
+              let dk = cN * 0.3;
+              for (let dm = 0; dm < 22; dm++) {
+                const dn = (dj + dk) / 2;
+                if (bb(dh, di, dn, cS).ok) {
+                  dj = dn;
+                } else {
+                  dk = dn;
+                }
+              }
+              const dl = {
+                lineas: dh,
+                anchos: di,
+                f: dj
+              };
+              if (!cT || (dg > cT.lineas.length ? dl.f > cT.f * 1.12 : dl.f > cT.f)) {
+                cT = dl;
+              }
+            }
+          }
+          const cU = bb(cT.lineas, cT.anchos, cT.f, cS);
+          const cV = cT.lineas.length;
+          const cW = cU.f;
+          const cX = cN / 2;
+          const cY = cN / 2;
+          const cZ = dp => "rgb(255," + (dp + 1) * 40 + ",0)";
+          cP.fillStyle = "#000";
+          cP.fillRect(0, 0, cN, cN);
+          cP.textAlign = "center";
+          cP.textBaseline = "alphabetic";
+          cP.lineJoin = "round";
+          const [d0, d1] = ag(cN, cN);
+          cT.lineas.forEach((dp, dq) => {
+            d1.globalCompositeOperation = "source-over";
+            d1.clearRect(0, 0, cN, cN);
+            d1.fillStyle = d1.strokeStyle = "#fff";
+            d1.font = b6(cW);
+            d1.textAlign = "center";
+            d1.textBaseline = "alphabetic";
+            d1.lineJoin = "round";
+            d1.lineWidth = cW * 0.024;
+            d1.fillText(dp, cX, cY + cU.base[dq]);
+            d1.strokeText(dp, cX, cY + cU.base[dq]);
+            d1.globalCompositeOperation = "source-in";
+            d1.fillStyle = cZ(dq);
+            d1.fillRect(0, 0, cN, cN);
+            cP.drawImage(d0, 0, 0);
+          });
+          cP.fillStyle = cZ(cV);
+          const d2 = cY + cU.ys;
+          const d3 = cU.ws;
+          const d4 = cU.hs;
+          const d5 = [
+            [
+              [cX - d3 / 2, d2],
+              [cX - d3 * 0.26, d2 - d4 * 0.9],
+              [cX - d3 * 0.1, d2 + d4 * 0.75],
+              [cX - d4 * 0.55, d2]
+            ],
+            [
+              [cX + d4 * 0.55, d2],
+              [cX + d3 * 0.1, d2 - d4 * 0.75],
+              [cX + d3 * 0.26, d2 + d4 * 0.9],
+              [cX + d3 / 2, d2]
+            ]
+          ];
+          const d6 = cW * 0.035;
+          d5.forEach(([dp, dq, dr, ds], dt) => {
+            for (let du = 0; du <= 140; du++) {
+              const dv = du / 140;
+              const dw = 1 - dv;
+              const dx = dw * dw * dw * dp[0] + dw * 3 * dw * dv * dq[0] + dw * 3 * dv * dv * dr[0] + dv * dv * dv * ds[0];
+              const dy = dw * dw * dw * dp[1] + dw * 3 * dw * dv * dq[1] + dw * 3 * dv * dv * dr[1] + dv * dv * dv * ds[1];
+              const dz = dt ? 1 - dv : dv;
+              cP.beginPath();
+              cP.arc(dx, dy, d6 * (0.12 + Math.pow(Math.sin(Math.PI * (0.15 + dz * 0.85)), 0.8) * 0.88), 0, X);
+              cP.fill();
+            }
+          });
+          const d7 = d4 * 0.5;
+          cP.beginPath();
+          cP.moveTo(cX, d2 + d7 * 0.75);
+          cP.bezierCurveTo(cX - d7 * 1.3, d2 - d7 * 0.1, cX - d7 * 0.55, d2 - d7 * 1.05, cX, d2 - d7 * 0.4);
+          cP.bezierCurveTo(cX + d7 * 0.55, d2 - d7 * 1.05, cX + d7 * 1.3, d2 - d7 * 0.1, cX, d2 + d7 * 0.75);
+          cP.fill();
+          if (o) {
+            cP.fillStyle = cZ(cV + 1);
+            cP.font = b7(cU.fa);
+            cP.fillText(m, cX, cY + cU.ya);
+            const dp = cP.measureText(m).width;
+            const dq = cY + cU.ya - cU.fa * 0.3;
+            for (const dr of [-1, 1]) {
+              const ds = cX + dr * (dp / 2 + cU.fa * 0.5);
+              const dt = cU.fa * 0.24;
+              cP.beginPath();
+              for (let du = 0; du < 8; du++) {
+                const dv = du * Math.PI / 4;
+                const dw = du % 2 ? dt * 0.3 : dt;
+                cP.lineTo(ds + Math.cos(dv) * dw, dq + Math.sin(dv) * dw);
+              }
+              cP.fill();
+            }
+          }
+          const d8 = cN / 2;
+          const d9 = [];
+          for (let dx = 0; dx < cV; dx++) {
+            d9.push({
+              yc: -(cU.base[dx] - cW * 0.22) / d8,
+              inc: b8,
+              per: cW * 0.3 / d8
+            });
+          }
+          d9.push({
+            yc: -cU.ys / d8,
+            inc: 0,
+            per: 99
+          });
+          if (o) {
+            d9.push({
+              yc: -(cU.ya - cU.fa * 0.3) / d8,
+              inc: 0,
+              per: cU.fa * 0.3 / d8
+            });
+          }
+          d9.forEach(dy => {
+            dy.x0 = Infinity;
+            dy.x1 = -Infinity;
+            dy.bins = new Float32Array(b9 * 2).fill(NaN);
+          });
+          const da = cP.getImageData(0, 0, cN, cN).data;
+          const db = d9.length;
+          for (let dy = 0; dy < 2; dy++) {
+            for (let dz = 0; dz < cN; dz += 2) {
+              for (let dA = 0; dA < cN; dA += 2) {
+                const dB = (dz * cN + dA) * 4;
+                const dC = da[dB];
+                if (dC < 90) {
+                  continue;
+                }
+                const dD = Math.round(da[dB + 1] / dC * 6.375) - 1;
+                if (dD < 0 || dD >= db) {
+                  continue;
+                }
+                const dE = d9[dD];
+                const dF = (dA + 0.5) / d8 - 1;
+                const dG = 1 - (dz + 0.5) / d8;
+                const dH = dF - (dG - dE.yc) * dE.inc;
+                if (!dy) {
+                  if (dH < dE.x0) {
+                    dE.x0 = dH;
+                  }
+                  if (dH > dE.x1) {
+                    dE.x1 = dH;
+                  }
+                  if (dC > 200 && (dA * 7 + dz * 13) % 46 === 0) {
+                    b5.muestras.push([dF, dG]);
+                  }
+                  continue;
+                }
+                const dI = P(Math.floor((dH - dE.x0) / (dE.x1 - dE.x0) * b9), 0, b9 - 1) * 2;
+                if (!(dG >= dE.bins[dI])) {
+                  dE.bins[dI] = dG;
+                }
+                if (!(dG <= dE.bins[dI + 1])) {
+                  dE.bins[dI + 1] = dG;
+                }
+              }
+            }
+          }
+          for (const dJ of d9) {
+            const dK = dJ.bins;
+            for (let dL = 1; dL < b9; dL++) {
+              if (Number.isNaN(dK[dL * 2])) {
+                dK[dL * 2] = dK[dL * 2 - 2];
+                dK[dL * 2 + 1] = dK[dL * 2 - 1];
+              }
+            }
+            for (let dM = b9 - 2; dM >= 0; dM--) {
+              if (Number.isNaN(dK[dM * 2])) {
+                dK[dM * 2] = dK[dM * 2 + 2];
+                dK[dM * 2 + 1] = dK[dM * 2 + 3];
+              }
+            }
+            for (let dN = 0; dN < b9 * 2; dN++) {
+              if (Number.isNaN(dK[dN])) {
+                dK[dN] = dJ.yc;
+              }
+            }
+          }
+          const dc = 0.07;
+          const dd = d9.reduce((dO, dP) => dO + (dP.x1 - dP.x0), 0) + dc * (d9.length - 1);
+          let de = 0;
+          d9.forEach(dO => {
+            dO.a = de / dd;
+            de += dO.x1 - dO.x0;
+            dO.b = de / dd;
+            de += dc;
+          });
+          b5.lineas = d9;
+          b5.largo = dd;
+          b5.muestras.sort((dO, dP) => dO[0] - dP[0]);
+          b5.x0 = Math.min(...d9.map(dO => dO.x0));
+          b5.x1 = Math.max(...d9.map(dO => dO.x1));
+          b5.yTop = Math.max(...d9.map(dO => Math.max(...dO.bins)));
+          const df = ah(cO, false);
+          df.generateMipmaps = true;
+          df.minFilter = a.LinearMipmapLinearFilter;
+          b5.tex = df;
+        }
+
+        function bd(cN, cO, cP) {
+          const cQ = cN.x0 + cO * (cN.x1 - cN.x0);
+          const cR = P(cO * b9 - 0.5, 0, b9 - 1.001);
+          const cS = Math.floor(cR);
+          const cT = cR - cS;
+          const cU = Q(cN.bins[cS * 2], cN.bins[cS * 2 + 2] ?? cN.bins[cS * 2], cT);
+          const cV = Q(cN.bins[cS * 2 + 1], cN.bins[cS * 2 + 3] ?? cN.bins[cS * 2 + 1], cT);
+          const cW = Q(cU, cV, 0.5 + Math.sin((cQ - cN.x0) / cN.per * X) * 0.5);
+          cP.x = cQ + (cW - cN.yc) * cN.inc;
+          cP.y = cW;
+          return cP;
+        }
+        const be = {
+          x: 0,
+          y: 0
+        };
+        const bf = {
+          x: 0,
+          y: 0
+        };
+
+        function bg(cN, cO) {
+          const cP = b5.lineas;
+          cO.alza = 0;
+          for (let cQ = 0; cQ < cP.length; cQ++) {
+            const cR = cP[cQ];
+            if (cN < cR.a) {
+              bd(cR, 0, bf);
+              if (!cQ) {
+                cO.x = bf.x;
+                cO.y = bf.y;
+                cO.alza = 1;
+                return cO;
+              }
+              bd(cP[cQ - 1], 1, be);
+              const cS = P((cN - cP[cQ - 1].b) / (cR.a - cP[cQ - 1].b), 0, 1);
+              cO.x = Q(be.x, bf.x, cS);
+              cO.y = Q(be.y, bf.y, cS);
+              cO.alza = Math.sin(Math.PI * cS);
+              return cO;
+            }
+            if (cN <= cR.b) {
+              return bd(cR, (cN - cR.a) / Math.max(cR.b - cR.a, 0.000001), cO);
+            }
+          }
+          bd(cP[cP.length - 1], 1, cO);
+          return cO;
+        }
+        const bh = u * 0.23;
+        const bi = Math.sqrt(u * u - bh * bh) - 0.002;
+        const bj = bi + 0.035 + 0.0068;
+        const bk = bj + 0.057;
+        az.copy(G).add(new a.Vector3(0, bk, 0));
+        const bl = {
+          pivote: new a.Group(),
+          colgante: new a.Group(),
+          esfera: new a.Group(),
+          tinta: null,
+          matTinta: null,
+          matVidrio: [],
+          tapa: null,
+          gancho: null
+        };
+        bl.colgante.rotation.order = "XZY";
+
+        function bm() {
+          const {
+            pivote: cN,
+            colgante: cO,
+            esfera: cP
+          } = bl;
+          cN.add(cO);
+          cO.add(cP);
+          cP.position.y = -bk;
+          a4.add(cN);
+          const cQ = new a.SphereGeometry(u, 72, 48);
+          [a.BackSide, a.FrontSide].forEach((d2, d3) => {
+            const d4 = new a.ShaderMaterial({
+              uniforms: {
+                uLuces: af.uLuces,
+                uLado: {
+                  value: d3 ? 1 : -1
+                }
+              },
+              vertexShader: b2,
+              fragmentShader: b3,
+              side: d2,
+              transparent: true,
+              depthWrite: false,
+              blending: a.CustomBlending,
+              blendSrc: a.OneFactor,
+              blendDst: a.OneMinusSrcAlphaFactor
+            });
+            bl.matVidrio.push(d4);
+            const d5 = new a.Mesh(cQ, d4);
+            d5.renderOrder = 2 + d3;
+            cP.add(d5);
+            const d6 = new a.Mesh(new a.CylinderGeometry(u * 0.17, u * 0.19, u * 0.2, 24, 1, true), d4);
+            d6.position.y = u * 1.06;
+            d6.renderOrder = 2 + d3;
+            cP.add(d6);
+          });
+          const cR = [];
+          const cS = [];
+          for (let d2 = 0; d2 < 6; d2++) {
+            const d3 = b5.lineas[Math.min(d2, b5.lineas.length - 1)];
+            cR.push(new a.Vector4(d3.x0, d3.x1, d3.yc, d3.inc));
+            cS.push(new a.Vector2(d2 < b5.lineas.length ? d3.a : 9, d2 < b5.lineas.length ? d3.b : 9));
+          }
+          bl.matTinta = new a.ShaderMaterial({
+            uniforms: {
+              uTinta: {
+                value: b5.tex
+              },
+              uProg: {
+                value: -1
+              },
+              uBrillo: {
+                value: -2
+              },
+              uSeco: {
+                value: 0
+              },
+              uTexel: {
+                value: 1.5 / b5.S
+              },
+              uTiempo: af.uTiempo,
+              uLuces: af.uLuces,
+              uLin: {
+                value: cR
+              },
+              uRan: {
+                value: cS
+              },
+              uEjeX: {
+                value: new a.Vector3(1, 0, 0)
+              },
+              uEjeY: {
+                value: new a.Vector3(0, 1, 0)
+              }
+            },
+            vertexShader: b2,
+            fragmentShader: b4,
+            side: a.DoubleSide,
+            transparent: true
+          });
+          bl.tinta = new a.Mesh(new a.SphereGeometry(u * 1.004, 128, 64, 0, Math.PI), bl.matTinta);
+          bl.tinta.renderOrder = 4;
+          cP.add(bl.tinta);
+          const cT = [
+            [bh, 0],
+            [bh * 1.06, 0.003],
+            [bh * 1.04, 0.008],
+            [bh * 0.97, 0.024],
+            [bh * 0.88, 0.03],
+            [bh * 0.6, 0.033],
+            [bh * 0.25, 0.0345],
+            [0.0001, 0.035]
+          ];
+          const cU = new a.LatheGeometry(cT.map(([d4, d5]) => new a.Vector2(d4, d5)), 48);
+          const cV = cU.attributes.position;
+          for (let d4 = 0; d4 < cV.count; d4++) {
+            const d5 = cV.getY(d4);
+            if (d5 > 0.027) {
+              continue;
+            }
+            const d6 = Math.atan2(cV.getZ(d4), cV.getX(d4));
+            const d7 = 1 + Math.cos(d6 * 16) * 0.035;
+            cV.setX(d4, cV.getX(d4) * d7);
+            cV.setZ(d4, cV.getZ(d4) * d7);
+          }
+          cU.computeVertexNormals();
+          const cW = new a.Group();
+          const cX = new a.Mesh(cU, aq);
+          const cY = new a.Mesh(new a.TorusGeometry(0.0075, 0.0016, 8, 24), aq);
+          cY.rotation.y = Math.PI / 2;
+          cY.position.y = 0.041800000000000004;
+          cW.add(cX, cY);
+          cW.position.y = bi;
+          cP.add(cW);
+          const cZ = [
+            [-0.006, -0.002],
+            [0, 0.004],
+            [0.008, 0.013],
+            [0.012, 0.03],
+            [0.008, 0.05],
+            [0, 0.058],
+            [-0.009, 0.054],
+            [-0.013, 0.044],
+            [-0.012, 0.036]
+          ];
+          const d0 = new a.CatmullRomCurve3(cZ.map(([d8, d9]) => new a.Vector3(d8, d9, 0)));
+          const d1 = new a.Mesh(new a.TubeGeometry(d0, 48, 0.0011, 6), aq);
+          d1.position.y = bj;
+          cP.add(d1);
+          bl.tapa = cW;
+          bl.gancho = d1;
+        }
+        let bn;
+        let bo;
+
+        function bp() {
+          bn = new a.Group();
+          const cN = cW => cW.map(([cX, cY]) => new a.Vector2(cX, cY));
+          const cO = new a.LatheGeometry(cN([
+            [0.0001, 0],
+            [0.0022, 0.003],
+            [0.0048, 0.011],
+            [0.0052, 0.018],
+            [0.0046, 0.029]
+          ]), 16);
+          const cP = Y("#e0ae4a");
+          const cQ = Y("#3a2414");
+          const cR = new a.Color();
+          const cS = [];
+          const cT = cO.attributes.position;
+          for (let cW = 0; cW < cT.count; cW++) {
+            cR.copy(cP).lerp(cQ, S(0.004, 0.014, cT.getY(cW)));
+            cS.push(cR.r, cR.g, cR.b);
+          }
+          cO.setAttribute("color", new a.Float32BufferAttribute(cS, 3));
+          bo = new a.Mesh(cO, new a.MeshStandardMaterial({
+            vertexColors: true,
+            roughness: 0.4,
+            metalness: 0.3,
+            envMapIntensity: 0.5
+          }));
+          const cU = new a.Mesh(new a.CylinderGeometry(0.0048, 0.0052, 0.024, 16), new a.MeshStandardMaterial({
+            color: 13225170,
+            metalness: 1,
+            roughness: 0.25,
+            envMapIntensity: 0.8
+          }));
+          cU.position.y = 0.04;
+          const cV = new a.Mesh(new a.LatheGeometry(cN([
+            [0.0052, 0.051],
+            [0.0063, 0.075],
+            [0.0056, 0.12],
+            [0.0036, 0.19],
+            [0.0028, 0.205],
+            [0.0001, 0.208]
+          ]), 16), new a.MeshStandardMaterial({
+            color: 8000548,
+            roughness: 0.32,
+            envMapIntensity: 0.45
+          }));
+          bn.add(bo, cU, cV);
+          bn.visible = false;
+          a4.add(bn);
+        }
+        const bq = "\n    attribute float aTam;\n    attribute float aFase;\n    attribute float aAlfa;\n    attribute vec3 aColor;\n    uniform float uProj;\n    uniform float uTiempo;\n    varying vec3 vCol;\n    varying float vChispa;\n    varying float vAlfa;\n    void main() {\n        vec4 mv = modelViewMatrix * vec4(position, 1.0);\n        gl_PointSize = aAlfa > 0.001 ? max(aTam * uProj / -mv.z, 1.2) : 0.0;\n        float s = fract(aFase * 13.7 + uTiempo * (0.25 + aFase * 0.5) + dot(position, vec3(37.0, 23.0, 41.0)));\n        vChispa = smoothstep(0.93, 1.0, s);\n        vCol = aColor;\n        vAlfa = aAlfa;\n        gl_Position = projectionMatrix * mv;\n    }";
+        const br = "\n    varying vec3 vCol;\n    varying float vChispa;\n    varying float vAlfa;\n    void main() {\n        vec2 q = gl_PointCoord - 0.5;\n        if (dot(q, q) > 0.25) discard;\n        gl_FragColor = vec4(vCol * (0.5 + vChispa * 3.0), 1.0);\n    }";
+        const bs = "\n    varying vec3 vCol;\n    varying float vChispa;\n    varying float vAlfa;\n    void main() {\n        float d = length(gl_PointCoord - 0.5) * 2.0;\n        float a = max(1.0 - d, 0.0);\n        a = a * a;\n        gl_FragColor = vec4(vCol * a * vAlfa * (0.8 + vChispa * 2.5), 1.0);\n    }";
+        const bt = {
+          n: M,
+          p: null,
+          v: null,
+          rin: null,
+          polvo: null,
+          attr: null,
+          pts: null
+        };
+        const bu = {
+          centro: new a.Vector3(),
+          vel: new a.Vector3(),
+          q: new a.Quaternion(),
+          listo: false
+        };
+
+        function bv() {
+          const cN = bt.n;
+          bt.p = new Float32Array(cN * 3);
+          bt.v = new Float32Array(cN * 3);
+          bt.rin = new Float32Array(cN);
+          bt.polvo = new Uint8Array(cN);
+          const cO = new Float32Array(cN * 3);
+          const cP = new Float32Array(cN);
+          const cQ = new Float32Array(cN);
+          const cR = new Float32Array(cN).fill(1);
+          const cS = new Float32Array(cN * 3);
+          const cT = ["#f3cf7a", "#e8b85a", "#fff2cf", "#d9dde6", "#f3cf7a", "#ff9a8a"].map(Y);
+          for (let cV = 0; cV < cN; cV++) {
+            const cW = a0() < 0.18;
+            const cX = u * 0.93 - (cW ? 0 : a1(0, 0.012));
+            bt.polvo[cV] = cW ? 1 : 0;
+            bt.rin[cV] = cX;
+            let cY;
+            let cZ;
+            let d0;
+            if (cW) {
+              do {
+                cY = a1(-1, 1);
+                cZ = a1(-1, 1);
+                d0 = a1(-1, 1);
+              } while (cY * cY + cZ * cZ + d0 * d0 > 1);
+              cY *= cX * 0.85;
+              cZ *= cX * 0.85;
+              d0 *= cX * 0.85;
+            } else {
+              const d2 = a1(0, X);
+              const d3 = Math.acos(a1(Math.cos(0.6), 1));
+              cY = Math.sin(d3) * Math.cos(d2) * cX;
+              d0 = Math.sin(d3) * Math.sin(d2) * cX;
+              cZ = -Math.cos(d3) * cX;
+            }
+            bt.p.set([cY, cZ, d0], cV * 3);
+            cP[cV] = cW ? a1(0.0011, 0.0016) : a1(0.0015, 0.0024);
+            cQ[cV] = a0();
+            const d1 = cT[a0() * cT.length | 0];
+            cS.set([d1.r, d1.g, d1.b], cV * 3);
+          }
+          const cU = new a.BufferGeometry();
+          bt.attr = new a.BufferAttribute(cO, 3).setUsage(a.DynamicDrawUsage);
+          cU.setAttribute("position", bt.attr);
+          cU.setAttribute("aTam", new a.BufferAttribute(cP, 1));
+          cU.setAttribute("aFase", new a.BufferAttribute(cQ, 1));
+          cU.setAttribute("aAlfa", new a.BufferAttribute(cR, 1));
+          cU.setAttribute("aColor", new a.BufferAttribute(cS, 3));
+          bt.pts = new a.Points(cU, new a.ShaderMaterial({
+            uniforms: {
+              uProj: af.uProj,
+              uTiempo: af.uTiempo
+            },
+            vertexShader: bq,
+            fragmentShader: br
+          }));
+          bt.pts.frustumCulled = false;
+          bt.pts.renderOrder = 1;
+          a4.add(bt.pts);
+        }
+        const bw = new a.Vector3();
+        const bx = new a.Vector3();
+        const by = new a.Vector3();
+        const bz = new a.Vector3();
+        const bA = new a.Quaternion();
+        const bB = new a.Quaternion();
+
+        function bC(cN) {
+          if (cN <= 0) {
+            return;
+          }
+          bl.esfera.getWorldPosition(bw);
+          bl.esfera.getWorldQuaternion(bA);
+          if (!bu.listo) {
+            bu.centro.copy(bw);
+            bu.q.copy(bA);
+            bu.listo = true;
+          }
+          bx.subVectors(bw, bu.centro).divideScalar(cN);
+          by.subVectors(bx, bu.vel).divideScalar(cN);
+          if (by.length() > 30) {
+            by.setLength(30);
+          }
+          bu.vel.copy(bx);
+          bu.centro.copy(bw);
+          bB.copy(bu.q).invert().premultiply(bA);
+          if (bB.w < 0) {
+            bB.set(-bB.x, -bB.y, -bB.z, -bB.w);
+          }
+          const cO = Math.sqrt(Math.max(0, 1 - bB.w * bB.w));
+          bz.set(bB.x, bB.y, bB.z).multiplyScalar(cO > 0.000001 ? Math.acos(P(bB.w, -1, 1)) * 2 / cO / cN : 0);
+          bu.q.copy(bA);
+          const {
+            p: cP,
+            v: cQ,
+            rin: cR,
+            polvo: cS
+          } = bt;
+          const cT = bt.attr.array;
+          const cU = af.uTiempo.value;
+          for (let cV = 0, cW = 0; cV < bt.n; cV++, cW += 3) {
+            const cX = cS[cV];
+            const cY = cX ? 0.25 : 1;
+            let cZ = -by.x * cY;
+            let d0 = (cX ? -0.04 : -2.6) - by.y * cY;
+            let d1 = -by.z * cY;
+            if (cX) {
+              cZ += Math.sin(cU * 0.7 + cV) * 0.015;
+              d1 += Math.cos(cU * 0.6 + cV * 1.7) * 0.015;
+              d0 += Math.sin(cU * 0.5 + cV * 2.3) * 0.012;
+            }
+            let d2 = cQ[cW] + cZ * cN;
+            let d3 = cQ[cW + 1] + d0 * cN;
+            let d4 = cQ[cW + 2] + d1 * cN;
+            const d5 = Math.exp(-(cX ? 2.5 : 1.2) * cN);
+            d2 *= d5;
+            d3 *= d5;
+            d4 *= d5;
+            let d6 = cP[cW] + d2 * cN;
+            let d7 = cP[cW + 1] + d3 * cN;
+            let d8 = cP[cW + 2] + d4 * cN;
+            const d9 = Math.hypot(d6, d7, d8);
+            const da = cR[cV];
+            if (d9 > da) {
+              const db = d6 / d9;
+              const dc = d7 / d9;
+              const dd = d8 / d9;
+              d6 = db * da;
+              d7 = dc * da;
+              d8 = dd * da;
+              const de = d2 * db + d3 * dc + d4 * dd;
+              if (de > 0) {
+                d2 -= db * de * 1.2;
+                d3 -= dc * de * 1.2;
+                d4 -= dd * de * 1.2;
+              }
+              const df = bz.y * d8 - bz.z * d7;
+              const dg = bz.z * d6 - bz.x * d8;
+              const dh = bz.x * d7 - bz.y * d6;
+              const di = d2 * db + d3 * dc + d4 * dd;
+              const dj = d2 - db * di - df;
+              const dk = d3 - dc * di - dg;
+              const dl = d4 - dd * di - dh;
+              const dm = cZ * db + d0 * dc + d1 * dd;
+              if (!cX && dm > 0) {
+                const dn = Math.hypot(cZ - db * dm, d0 - dc * dm, d1 - dd * dm);
+                if (dn < dm * 0.75 && Math.hypot(dj, dk, dl) < 0.04) {
+                  d2 = df;
+                  d3 = dg;
+                  d4 = dh;
+                } else {
+                  const dp = Math.min(1, cN * 8);
+                  d2 -= dj * dp;
+                  d3 -= dk * dp;
+                  d4 -= dl * dp;
+                }
+              } else {
+                const dq = Math.min(1, cN * 2);
+                d2 -= dj * dq;
+                d3 -= dk * dq;
+                d4 -= dl * dq;
+              }
+            }
+            cP[cW] = d6;
+            cP[cW + 1] = d7;
+            cP[cW + 2] = d8;
+            cQ[cW] = d2;
+            cQ[cW + 1] = d3;
+            cQ[cW + 2] = d4;
+            cT[cW] = bw.x + d6;
+            cT[cW + 1] = bw.y + d7;
+            cT[cW + 2] = bw.z + d8;
+          }
+          bt.attr.needsUpdate = true;
+        }
+        const bD = j ? 260 : 360;
+        const bE = {
+          p: null,
+          v: null,
+          edad: null,
+          vida: null,
+          grav: null,
+          modo: null,
+          loc: null,
+          attr: null,
+          alfa: null,
+          tam: null,
+          cur: 0
+        };
+
+        function bF() {
+          const cN = bD;
+          bE.p = new Float32Array(cN * 3);
+          bE.v = new Float32Array(cN * 3);
+          bE.loc = new Float32Array(cN * 3);
+          bE.edad = new Float32Array(cN);
+          bE.vida = new Float32Array(cN);
+          bE.grav = new Float32Array(cN);
+          bE.modo = new Uint8Array(cN);
+          bE.modo.fill(9);
+          const cO = new Float32Array(cN);
+          const cP = new Float32Array(cN);
+          const cQ = new Float32Array(cN * 3);
+          const cR = ["#ffd77e", "#fff0c8", "#f2b94e", "#ffe3a0"].map(Y);
+          for (let cU = 0; cU < cN; cU++) {
+            cO[cU] = a1(0.004, 0.007);
+            cP[cU] = a0();
+            const cV = cR[cU % cR.length];
+            cQ.set([cV.r, cV.g, cV.b], cU * 3);
+          }
+          const cS = new a.BufferGeometry();
+          bE.attr = new a.BufferAttribute(new Float32Array(cN * 3), 3).setUsage(a.DynamicDrawUsage);
+          bE.alfa = new a.BufferAttribute(new Float32Array(cN), 1).setUsage(a.DynamicDrawUsage);
+          cS.setAttribute("position", bE.attr);
+          cS.setAttribute("aAlfa", bE.alfa);
+          bE.tam = new a.BufferAttribute(cO, 1).setUsage(a.DynamicDrawUsage);
+          cS.setAttribute("aTam", bE.tam);
+          cS.setAttribute("aFase", new a.BufferAttribute(cP, 1));
+          cS.setAttribute("aColor", new a.BufferAttribute(cQ, 3));
+          const cT = new a.Points(cS, new a.ShaderMaterial({
+            uniforms: {
+              uProj: af.uProj,
+              uTiempo: af.uTiempo
+            },
+            vertexShader: bq,
+            fragmentShader: bs,
+            transparent: true,
+            depthWrite: false,
+            blending: a.AdditiveBlending
+          }));
+          cT.frustumCulled = false;
+          cT.renderOrder = 6;
+          a4.add(cT);
+        }
+
+        function bG(cN, cO, cP, cQ, cR = 0, cS = 0) {
+          const cT = bE.cur;
+          bE.cur = (bE.cur + 1) % bD;
+          bE.tam.array[cT] = cS || 0.004 + cT % 7 * 0.0005;
+          bE.tam.needsUpdate = true;
+          bE.p.set([cN.x, cN.y, cN.z], cT * 3);
+          bE.v.set([cO.x, cO.y, cO.z], cT * 3);
+          bE.edad[cT] = 0;
+          bE.vida[cT] = cP;
+          bE.grav[cT] = cQ;
+          bE.modo[cT] = cR;
+          return cT;
+        }
+        const bH = new a.Vector3();
+        const bI = new a.Vector3();
+
+        function bJ(cN) {
+          const cO = b5.muestras;
+          bH.set((cN + a1(-0.08, 0.08)) * u, (b5.yTop + 0.4 + a1(0, 0.15)) * u, u * a1(0.85, 1.05));
+          bl.esfera.localToWorld(bH);
+          if (cO.length && a0() < 0.7) {
+            let cP = 0;
+            let cQ = cO.length - 1;
+            while (cP < cQ) {
+              const cX = cP + cQ >> 1;
+              if (cO[cX][0] < cN) {
+                cP = cX + 1;
+              } else {
+                cQ = cX;
+              }
+            }
+            const [cR, cS] = cO[P(cP + Math.round(a1(-25, 25)), 0, cO.length - 1)];
+            const cT = Math.sqrt(Math.max(0, 1 - cR * cR - cS * cS));
+            bI.set(cR * u * 1.008, cS * u * 1.008, cT * u * 1.008);
+            const cU = a1(0.32, 0.5);
+            const cV = 2.2;
+            const cW = bG(bH, aD.set(0, 0, 0), cU, cV, 1);
+            bE.loc.set([bI.x, bI.y, bI.z], cW * 3);
+            bl.esfera.localToWorld(bI);
+            bE.v[cW * 3] = (bI.x - bH.x) / cU;
+            bE.v[cW * 3 + 1] = (bI.y - bH.y + cV * 0.5 * cU * cU) / cU;
+            bE.v[cW * 3 + 2] = (bI.z - bH.z) / cU;
+          } else {
+            bG(bH, aD.set(a1(-0.04, 0.04), a1(-0.12, 0), a1(0.02, 0.07)), a1(1, 1.5), 1.6);
+          }
+        }
+
+        function bK(cN) {
+          const cO = bE.attr.array;
+          const cP = bE.alfa.array;
+          for (let cQ = 0, cR = 0; cQ < bD; cQ++, cR += 3) {
+            const cS = bE.modo[cQ];
+            if (cS === 9) {
+              cP[cQ] = 0;
+              continue;
+            }
+            bE.edad[cQ] += cN;
+            const cT = bE.edad[cQ];
+            const cU = bE.vida[cQ];
+            if (cS === 2) {
+              if (cT > 1.6) {
+                bE.modo[cQ] = 9;
+                cP[cQ] = 0;
+                continue;
+              }
+              bH.set(bE.loc[cR], bE.loc[cR + 1], bE.loc[cR + 2]);
+              bl.esfera.localToWorld(bH);
+              cO[cR] = bH.x;
+              cO[cR + 1] = bH.y;
+              cO[cR + 2] = bH.z;
+              cP[cQ] = 1 - S(0.5, 1.6, cT);
+              continue;
+            }
+            if (cS === 1 && cT >= cU) {
+              bE.modo[cQ] = 2;
+              bE.edad[cQ] = 0;
+              continue;
+            }
+            if (cS === 0 && cT >= cU) {
+              bE.modo[cQ] = 9;
+              cP[cQ] = 0;
+              continue;
+            }
+            bE.v[cR + 1] -= bE.grav[cQ] * cN;
+            if (cS === 0) {
+              const cV = Math.exp(cN * -1.2);
+              bE.v[cR] *= cV;
+              bE.v[cR + 1] *= cV;
+              bE.v[cR + 2] *= cV;
+            }
+            bE.p[cR] += bE.v[cR] * cN;
+            bE.p[cR + 1] += bE.v[cR + 1] * cN;
+            bE.p[cR + 2] += bE.v[cR + 2] * cN;
+            cO[cR] = bE.p[cR];
+            cO[cR + 1] = bE.p[cR + 1];
+            cO[cR + 2] = bE.p[cR + 2];
+            cP[cQ] = cS === 1 ? 1 : (1 - cT / cU) * S(0, 0.08, cT);
+          }
+          bE.attr.needsUpdate = true;
+          bE.alfa.needsUpdate = true;
+        }
+        const bL = {
+          toquesArbol: [],
+          toquesEstrella: [],
+          tEstrella: -99,
+          tCorazon: -99,
+          tMorse: -1,
+          morse: 0
+        };
+
+        function bM(cN) {
+          cN.push(c9);
+          while (cN.length && c9 - cN[0] > 1.6) {
+            cN.shift();
+          }
+          if (cN.length < 3) {
+            return false;
+          }
+          cN.length = 0;
+          return true;
+        }
+        const bN = {
+          raiz: null,
+          alza: null,
+          cuerpo: null,
+          cuello: null,
+          hombro: null,
+          ojos: [],
+          cerrados: [],
+          cola: [],
+          bola: null,
+          bp: {
+            x: 0,
+            z: 0,
+            vx: 0,
+            vz: 0
+          },
+          t: -99,
+          golpe: false
+        };
+        const bO = new a.Vector3(H.x, 0.08, H.z);
+
+        function bP() {
+          const cN = (d9, da = {}) => new a.MeshStandardMaterial({
+            color: d9,
+            roughness: 0.85,
+            flatShading: true,
+            envMapIntensity: 0.15,
+            ...da
+          });
+          const cO = cN(14254639);
+          const cP = cN(10507290);
+          const cQ = cN(15916224);
+          const cR = cN(15243930);
+          const cS = cN(11985002, {
+            emissive: 8962112,
+            emissiveIntensity: 0.55,
+            roughness: 0.25,
+            flatShading: false
+          });
+          const cT = cN(1380364, {
+            roughness: 0.3,
+            flatShading: false
+          });
+          const cU = (d9, da, db, dc, dd, de = dd, df = dd) => {
+            const dg = new a.Mesh(new a.IcosahedronGeometry(1, 1), d9);
+            dg.position.set(da, db, dc);
+            dg.scale.set(dd, de, df);
+            return dg;
+          };
+          const cV = new a.Group();
+          cV.position.set(H.x, 0.004, H.z);
+          cV.rotation.y = H.giro;
+          const cW = new a.Group();
+          cW.position.z = -0.12;
+          const cX = new a.Group();
+          cX.position.z = 0.12;
+          cV.add(cW);
+          cW.add(cX);
+          a4.add(cV);
+          bN.cuerpo = cU(cO, 0, 0.062, -0.01, 0.085, 0.066, 0.12);
+          cX.add(bN.cuerpo, cU(cQ, 0, 0.045, 0.06, 0.06, 0.045, 0.05));
+          for (const d9 of [-0.075, -0.035, 0.005]) {
+            const da = Math.sqrt(1 - ((d9 + 0.01) / 0.12) ** 2);
+            cX.add(cU(cP, 0, 0.062 + da * 0.063, d9, da * 0.07, 0.008, 0.009));
+          }
+          const cY = () => {
+            const db = new a.Mesh(new a.CapsuleGeometry(0.016, 0.05, 3, 8), cQ);
+            db.rotation.x = Math.PI / 2;
+            return db;
+          };
+          const cZ = cY();
+          cZ.position.set(-0.032, 0.016, 0.105);
+          const d0 = new a.Group();
+          d0.position.set(0.032, 0.03, 0.07);
+          const d1 = cY();
+          d1.position.set(0, -0.014, 0.035);
+          d0.add(d1);
+          cX.add(cZ, d0);
+          const d2 = new a.Group();
+          d2.position.set(0, 0.085, 0.085);
+          const d3 = new a.Group();
+          d3.position.z = 0.035;
+          d3.add(cU(cO, 0, 0, 0, 0.058, 0.05, 0.052));
+          d3.add(cU(cQ, -0.016, -0.022, 0.036, 0.022, 0.016, 0.016), cU(cQ, 0.016, -0.022, 0.036, 0.022, 0.016, 0.016));
+          d3.add(cU(cR, 0, -0.01, 0.05, 0.006));
+          for (const db of [-1, 1]) {
+            const dc = new a.Mesh(new a.ConeGeometry(0.022, 0.042, 4), cO);
+            dc.position.set(db * 0.032, 0.045, -0.004);
+            dc.rotation.set(0, Math.PI / 4, db * -0.3);
+            const dd = new a.Mesh(new a.ConeGeometry(0.012, 0.026, 4), cR);
+            dd.position.set(db * 0.031, 0.042, 0.007);
+            dd.rotation.copy(dc.rotation);
+            const de = new a.Group();
+            de.position.set(db * 0.021, 0.006, 0.043);
+            const df = new a.Group();
+            df.add(cU(cS, 0, 0, 0, 0.0105), cU(cT, 0, 0, 0.004, 0.0034, 0.0097, 0.0063));
+            const dg = new a.Mesh(new a.BoxGeometry(0.02, 0.0025, 0.004), cT);
+            dg.position.z = 0.009;
+            dg.rotation.z = db * 0.15;
+            de.add(df, dg);
+            d3.add(dc, dd, de);
+            bN.ojos.push(df);
+            bN.cerrados.push(dg);
+          }
+          d2.add(d3);
+          cX.add(d2);
+          let d4 = new a.Group();
+          d4.position.set(0, 0.016, -0.115);
+          d4.rotation.y = Math.PI / 2;
+          cX.add(d4);
+          for (let dh = 0; dh < 10; dh++) {
+            const di = new a.Group();
+            const dj = new a.Mesh(new a.CapsuleGeometry((1 - dh * 0.045) * 0.013, 0.024, 3, 6), dh >= 8 ? cP : cO);
+            dj.rotation.x = Math.PI / 2;
+            dj.position.z = 0.015;
+            di.add(dj);
+            if (dh) {
+              di.position.z = 0.03;
+            }
+            d4.add(di);
+            bN.cola.push(di);
+            d4 = di;
+          }
+          Object.assign(bN, {
+            raiz: cV,
+            alza: cW,
+            cuello: d2,
+            hombro: d0
+          });
+          const d5 = new a.Group();
+          d5.position.copy(J.piv);
+          const d6 = new a.Mesh(new a.CylinderGeometry(0.0012, 0.0012, J.hilo, 5), aq);
+          d6.position.y = -J.hilo / 2;
+          const d7 = new a.Mesh(new a.CylinderGeometry(0.009, 0.009, 0.008, 10), aq);
+          d7.position.y = -J.hilo - 0.002;
+          const d8 = new a.Mesh(new a.SphereGeometry(J.r, 24, 16), new a.MeshStandardMaterial({
+            color: 10687018,
+            metalness: 0.7,
+            roughness: 0.22,
+            envMapIntensity: 0.5
+          }));
+          d8.position.y = -J.hilo - J.r;
+          d5.add(d6, d7, d8);
+          a4.add(d5);
+          bN.bola = d5;
+        }
+
+        function bQ() {
+          if (c9 - bN.t < 4.2) {
+            return;
+          }
+          bN.t = c9;
+          bN.golpe = false;
+        }
+
+        function bR(cN) {
+          if (!bN.raiz) {
+            return;
+          }
+          const cO = c9;
+          const cP = cO - bN.t;
+          const cQ = cP >= 0 && cP < 4.2;
+          const cR = -H.giro + 0.05;
+          let cS = 0.42;
+          let cT = -0.25;
+          let cU = 0;
+          let cV = 0;
+          let cW = 0;
+          let cX = 0;
+          if (cQ) {
+            const d2 = S(0, 0.45, cP) * (1 - S(3.3, 4, cP));
+            const d3 = S(0.55, 0.8, cP) * (1 - S(1.45, 1.7, cP));
+            cS = Q(0.42, -0.1, d2) - d3 * 0.42;
+            cT = Q(-0.25, cR, d2) + (0.09 - cR) * d3;
+            cU = S(0.15, 0.45, cP) * (1 - S(3.2, 3.6, cP));
+            const d4 = (cP - 2) / 0.9;
+            if (d4 > 0 && d4 < 1) {
+              cU *= 1 - Math.sin(d4 * Math.PI) * 0.9;
+            }
+            cV = S(0.75, 0.95, cP) * (1 - S(1.4, 1.75, cP));
+            cW = Math.sin(P((cP - 0.95) / 0.4, 0, 1) * Math.PI);
+            cX = S(0, 0.4, cP) * (1 - S(3.4, 4, cP));
+            if (cP > 1.1 && !bN.golpe) {
+              bN.golpe = true;
+              bN.bp.vx -= 6;
+              bN.bp.vz += a1(-2.5, 2.5);
+              bN.bola.children[2].getWorldPosition(bH);
+              for (let d5 = 0; d5 < 10; d5++) {
+                bG(bH, aF.set(a1(-0.3, 0.3), a1(0, 0.4), a1(-0.1, 0.4)), a1(0.3, 0.6), 0.6);
+              }
+            }
+          }
+          bN.cuello.rotation.set(cS, cT, 0);
+          bN.alza.rotation.x = cV * -0.3;
+          bN.hombro.rotation.x = cW * -1.9;
+          bN.ojos.forEach(d6 => {
+            d6.scale.y = Math.max(cU, 0.02);
+            d6.visible = cU > 0.06;
+          });
+          bN.cerrados.forEach(d6 => {
+            d6.visible = cU < 0.3;
+          });
+          bN.cuerpo.scale.y = (1 + Math.sin(cO * 1.7) * 0.035) * 0.066;
+          const cY = cO % 5.3 / 5.3;
+          const cZ = cY < 0.16 ? Math.sin(cY / 0.16 * Math.PI) : 0;
+          bN.cola.forEach((d6, d7) => {
+            const d8 = Math.max(0, (d7 - 4) / 5);
+            d6.rotation.y = -0.25 + Math.sin(cO * (cQ ? 5 : 9) - d7 * 0.6) * d8 * (cZ * 0.35 + cX * 0.3);
+            d6.rotation.x = d8 * -0.12 * cX;
+          });
+          const d0 = bN.bp;
+          const d1 = 9.8 / (J.hilo + J.r);
+          d0.vx += (-d1 * Math.sin(d0.x) - d0.vx * 2) * cN;
+          d0.vz += (-d1 * Math.sin(d0.z) - d0.vz * 2) * cN;
+          d0.x += d0.vx * cN;
+          d0.z += d0.vz * cN;
+          bN.bola.rotation.set(d0.x, 0, d0.z);
+        }
+        const bS = {
+          F: "..-.",
+          E: ".",
+          L: ".-..",
+          I: "..",
+          Z: "--.."
+        };
+        const bT = (() => {
+          const cN = 0.17;
+          const cO = [];
+          let cP = 0;
+          for (const cQ of "FELIZ".split(" ")) {
+            for (const cR of cQ) {
+              for (const cS of bS[cR]) {
+                const cT = cS === "-" ? cN * 3 : cN;
+                cO.push([cP, cP + cT]);
+                cP += cT + cN;
+              }
+              cP += cN * 2;
+            }
+            cP += cN * 4;
+          }
+          return {
+            on: cO,
+            total: cP
+          };
+        })();
+
+        function bU(cN) {
+          if (bL.tMorse < 0) {
+            return;
+          }
+          const cO = c9 - bL.tMorse - 0.8;
+          let cP = 0;
+          if (cO >= 0) {
+            for (const [cQ, cR] of bT.on) {
+              if (cO >= cQ && cO < cR) {
+                cP = 1;
+                break;
+              }
+            }
+          }
+          bL.morse += (cP - bL.morse) * Math.min(1, cN * 40);
+          aO.uMorse.value = bL.morse;
+          if (cO > bT.total + 0.5) {
+            bL.tMorse = -1;
+            aO.uMorse.value = -1;
+            c8.tOla2 = c9;
+          }
+        }
+
+        function bV() {
+          bL.tEstrella = c9;
+          for (let cN = 0; cN < 12; cN++) {
+            bG(aU.position, aF.set(a1(-0.5, 0.5), a1(-0.2, 0.6), a1(-0.5, 0.5)), a1(0.4, 0.8), 0.3);
+          }
+          if (bM(bL.toquesEstrella) && c9 - bL.tCorazon > 3.6) {
+            bL.tCorazon = c9;
+            for (let cO = 0; cO < 130; cO++) {
+              const cP = a1(0, X);
+              const cQ = a1(0.25, 0.9);
+              bG(aU.position, aF.set(Math.cos(cP) * cQ, a1(0.1, 0.9), Math.sin(cP) * cQ), a1(1.6, 2.8), 0.55, 0, a1(0.009, 0.016));
+            }
+          }
+        }
+
+        function bW(cN, cO) {
+          const cP = Math.exp(-Math.max(0, c9 - bL.tEstrella) * 5);
+          const cQ = c9 - bL.tCorazon;
+          const cR = cQ >= 0 && cQ < 3.6 ? S(0, 0.35, cQ) * (1 - S(3, 3.5, cQ)) : 0;
+          aU.rotation.y = cQ >= 0 && cQ < 0.9 ? (1 - Math.pow(1 - cQ / 0.9, 3)) * X * 2 : 0;
+          aU.scale.setScalar(Math.max(0.001, 1 - cR));
+          aX.scale.setScalar(Math.max(0.001, cR * (1 + Math.sin(c9 * 7) * 0.07)));
+          aX.rotation.y = aU.rotation.y;
+          aV.emissiveIntensity = cN * 1.1 + cO * 1.6 + cP * 1.2;
+          aY.emissiveIntensity = (0.6 + Math.sin(c9 * 7) * 0.2) * cR;
+        }
+        const bX = () => innerWidth < innerHeight;
+        const bY = () => ({
+          pos: new a.Vector3(),
+          mira: new a.Vector3(),
+          fov: 38
+        });
+        const bZ = {
+          mesa: bY(),
+          gancho: bY(),
+          sigue: bY(),
+          colgada: bY(),
+          arbol: bY(),
+          cerca: bY(),
+          cur: bY()
+        };
+        const c0 = new a.Vector3(0.42, 0.17, 1).normalize();
+        const c1 = new a.Vector3(0.14, 0.07, 1).normalize();
+        const c2 = new a.Vector3();
+        const c3 = new a.Vector3();
+
+        function c4(cN, cO, cP, cQ, cR, cS) {
+          const cT = Math.tan(cS * Math.PI / 360);
+          const cU = cP / (Math.min(cT, cT * a5.aspect) * cQ);
+          cN.pos.copy(cO).addScaledVector(cR, cU);
+          cN.mira.copy(cO);
+          cN.fov = cS;
+          return cN;
+        }
+
+        function c5(cN) {
+          const cO = 40;
+          const cP = Math.tan(cO * Math.PI / 360);
+          const cQ = Math.max(2.35 / 0.8, (bX() ? 1.5 : 1.95) / a5.aspect);
+          cN.mira.set(0, 1.12 - cQ * 0.03, 0);
+          cN.pos.set(0.1, 1.05, cQ / 2 / cP);
+          cN.fov = cO;
+          return cN;
+        }
+
+        function c6(cN, cO, cP) {
+          cN.pos.lerp(cO.pos, cP);
+          cN.mira.lerp(cO.mira, cP);
+          cN.fov = Q(cN.fov, cO.fov, cP);
+        }
+
+        function c7() {
+          const cN = bX();
+          const cO = cN ? 0.72 : 0.5;
+          const cP = c8.tFin < 0 ? -1 : c9 - c8.tFin;
+          const cQ = bZ.cur;
+          c4(cQ, c3.copy(F).add(aD.set(0, -0.006, 0)), u, cO, c0, 38);
+          if (cP >= 0) {
+            c4(bZ.gancho, c3.copy(F).add(aD.set(0, 0.06, 0)), u * 1.45, cO, c0, 38);
+            c6(cQ, bZ.gancho, S(L.tapa[0] - 0.3, L.tapa[0] + 0.5, cP));
+            const cS = P((cP - L.vuelo[0]) / (L.vuelo[1] - L.vuelo[0]), 0, 1);
+            if (cS > 0) {
+              bl.esfera.getWorldPosition(c3).add(aD.set(0, 0.05, 0));
+              c2.copy(c0).lerp(c1, S(0.1, 0.9, cS)).normalize();
+              c4(bZ.sigue, c3, u * 1.9, cO, c2, 38);
+              c6(cQ, bZ.sigue, S(0, 0.35, cS));
+            }
+            c4(bZ.colgada, c3.copy(G).add(aD.set(0, 0.06, 0)), u * 1.45, cN ? 0.66 : 0.42, c1, 40);
+            c6(cQ, bZ.colgada, S(L.vuelo[1] - 0.9, L.vuelo[1] + 0.4, cP));
+            c6(cQ, c5(bZ.arbol), V(P((cP - L.alejar[0]) / (L.alejar[1] - L.alejar[0]), 0, 1)));
+            if (c8.zoom > 0.001) {
+              c4(bZ.cerca, c3.copy(G).add(aD.set(0, 0.03, 0)), u * 1.2, cN ? 0.72 : 0.47, c1, 40);
+              c6(cQ, bZ.cerca, V(c8.zoom));
+            }
+          }
+          const cR = P(a5.aspect, 0.45, 1) * (cP > L.alejar[1] ? 1 : 0.35);
+          aD.subVectors(cQ.pos, cQ.mira).applyAxisAngle(aE.set(0, 1, 0), Math.sin(c9 * 0.23) * 0.05 * cR);
+          a5.position.copy(cQ.mira).add(aD);
+          a5.position.y += Math.sin(c9 * 0.31) * 0.006;
+          a5.fov = cQ.fov;
+          a5.lookAt(cQ.mira);
+          a5.updateProjectionMatrix();
+          a5.updateMatrixWorld();
+          af.uProj.value = Math.max(1, innerHeight) * t / (Math.tan(a5.fov * Math.PI / 360) * 2);
+        }
+        const c8 = {
+          fase: "cargando",
+          prog: 0,
+          sostiene: false,
+          auto: false,
+          tPresion: -1,
+          tGiro: 0,
+          tPausa: 0,
+          tFin: -1,
+          giro: 0.6,
+          giroIni: 0,
+          giroMeta: 0,
+          alza: 1,
+          pincelListo: false,
+          zoom: 0,
+          zoomMeta: 0,
+          tocado: false,
+          pend: {
+            x: 0,
+            z: 0,
+            vx: 0,
+            vz: 0,
+            on: false
+          },
+          pivPrev: new a.Vector3(),
+          pivVel: new a.Vector3(),
+          granos: 0,
+          motas: 0,
+          tOla2: -9,
+          hitos: {}
+        };
+        let c9 = 0;
+        let ca = 6;
+        const cb = 1.1;
+        const cc = document.getElementById("tarjeta");
+        const cd = document.getElementById("pista");
+        const ce = document.getElementById("final");
+        const cf = document.getElementById("velo");
+
+        function cg(cN, cO = "") {
+          cd.querySelector("b").textContent = cN;
+          cd.querySelector("span").textContent = cO;
+        }
+        const ch = cN => ((cN + Math.PI) % X + X) % X - Math.PI;
+        const ci = cN => Math.atan2(a5.position.x - cN.x, a5.position.z - cN.z);
+
+        function cj() {
+          c8.fase = "gira";
+          c8.tGiro = c9;
+          c8.giroIni = c8.giro;
+          let cN = ((ci(F) - c8.giro) % X + X) % X;
+          if (cN < 1) {
+            cN += X;
+          }
+          c8.giroMeta = c8.giro + cN;
+          cc.classList.remove("on");
+          cd.classList.remove("on");
+        }
+        const ck = [new a.Vector3(), new a.Vector3(), new a.Vector3(), new a.Vector3()];
+
+        function cl() {
+          ck[0].copy(F).add(aD.set(0, bk, 0));
+          ck[1].copy(ck[0]).add(aD.set(0, 0.5, 0.05));
+          ck[2].copy(az).add(aD.set(0.4, 0.32, 0.32));
+          ck[3].copy(az);
+        }
+
+        function cm(cN, cO) {
+          if (cN < L.vuelo[0]) {
+            return cO.copy(ck[0]);
+          }
+          const cP = V(P((cN - L.vuelo[0]) / (L.vuelo[1] - L.vuelo[0]), 0, 1));
+          const cQ = 1 - cP;
+          return cO.set(0, 0, 0).addScaledVector(ck[0], cQ * cQ * cQ).addScaledVector(ck[1], cQ * 3 * cQ * cP).addScaledVector(ck[2], cQ * 3 * cP * cP).addScaledVector(ck[3], cP * cP * cP);
+        }
+        const cn = new a.Vector3();
+        const co = new a.Vector3();
+        const cp = new a.Vector3();
+
+        function cq(cN) {
+          const cO = c8.fase;
+          if (cO === "espera") {
+            c8.giro += cN * 0.32;
+          }
+          if (cO === "gira") {
+            const cZ = P((c9 - c8.tGiro) / cb, 0, 1);
+            c8.giro = Q(c8.giroIni, c8.giroMeta, V(cZ));
+            if (cZ >= 1) {
+              c8.fase = "pinta";
+            }
+          }
+          if (cO === "pinta") {
+            const d0 = c8.sostiene || c8.auto;
+            if (d0) {
+              c8.prog += cN / ca;
+              c8.tPausa = 0;
+              cd.classList.remove("on");
+            } else if ((c8.tPausa += cN) > 0.9 && !cd.classList.contains("on")) {
+              cg(k.seguir);
+              cd.classList.add("on");
+            }
+            if (c8.prog >= 1) {
+              c8.prog = 1;
+              c8.fase = "listo";
+              c8.tFin = c9;
+              cd.classList.remove("on");
+            }
+          }
+          const cP = bl.matTinta.uniforms;
+          cP.uProg.value = cO === "espera" || cO === "gira" ? -1 : c8.tFin >= 0 ? 1.05 : c8.prog;
+          if (c8.tFin >= 0) {
+            bl.esfera.getWorldPosition(bw);
+            c8.giro += ch(ci(bw) - c8.giro) * Math.min(1, cN * 3);
+          }
+          cm(c8.tFin < 0 ? -1 : c9 - c8.tFin, cn);
+          if (c8.tFin < 0) {
+            return;
+          }
+          const cQ = c9 - c8.tFin;
+          cP.uSeco.value = S(0.2, 1.8, cQ);
+          const cR = (cQ - L.brillo[0]) / (L.brillo[1] - L.brillo[0]);
+          if (cR > 0 && cR < 1) {
+            const d1 = Q(b5.x0 - 0.1, b5.x1 + 0.1, cR);
+            c8.granos += cN * (j ? 80 : 110);
+            while (c8.granos >= 1) {
+              c8.granos--;
+              bJ(d1);
+            }
+          }
+          cP.uBrillo.value = cR <= 0 ? -2 : Q(b5.x0 - 0.25, b5.x1 + 0.3, P(cR - 0.18, 0, 1));
+          const cS = P((cQ - L.tapa[0]) / (L.tapa[1] - L.tapa[0]), 0, 1);
+          bl.tapa.visible = cQ > L.tapa[0] - 0.05;
+          bl.tapa.position.y = bi + Math.pow(1 - cS, 3) * 0.2;
+          bl.tapa.rotation.y = (1 - cS) * 3;
+          if (cS >= 1 && !c8.hitos.tapa) {
+            c8.hitos.tapa = true;
+            bl.esfera.localToWorld(bH.set(0, bi + 0.02, 0));
+            for (let d2 = 0; d2 < 16; d2++) {
+              bG(bH, aF.set(a1(-0.25, 0.25), a1(0.05, 0.3), a1(-0.25, 0.25)), a1(0.4, 0.8), 0.4);
+            }
+          }
+          const cT = P((cQ - L.gancho[0]) / (L.gancho[1] - L.gancho[0]), 0, 1);
+          bl.gancho.visible = cT > 0;
+          bl.gancho.scale.setScalar(Math.max(0.001, W(cT)));
+          const cU = c8.pend;
+          if (cQ > L.vuelo[0]) {
+            if (!cU.on) {
+              cU.on = true;
+              c8.pivPrev.copy(cn);
+              c8.pivVel.set(0, 0, 0);
+            }
+            co.subVectors(cn, c8.pivPrev).divideScalar(Math.max(cN, 0.0001));
+            cp.subVectors(co, c8.pivVel).divideScalar(Math.max(cN, 0.0001));
+            if (cp.length() > 40) {
+              cp.setLength(40);
+            }
+            c8.pivPrev.copy(cn);
+            c8.pivVel.copy(co);
+            const d3 = 9.8 / bk;
+            const d4 = cQ > L.vuelo[1] ? 2.6 : 1.1;
+            cU.vz += (-d3 * Math.sin(cU.z) - cp.x / bk * Math.cos(cU.z) - d4 * cU.vz) * cN;
+            cU.vx += (-d3 * Math.sin(cU.x) + cp.z / bk * Math.cos(cU.x) - d4 * cU.vx) * cN;
+            if (cQ > L.vuelo[1]) {
+              cU.vz += Math.sin(c9 * 0.8) * 0.05 * cN;
+            }
+            cU.z += cU.vz * cN;
+            cU.x += cU.vx * cN;
+          }
+          const cV = (cQ - L.ola[0]) / (L.ola[1] - L.ola[0]);
+          af.uOla.value = cV <= 0 ? -1 : Q(-0.05, 1.08, P(cV, 0, 1));
+          af.uLuces.value = S(0, 1, cV);
+          ad.forEach((d5, d6) => {
+            d5.intensity = S(d5.userData.ord - 0.05, d5.userData.ord + 0.12, af.uOla.value) * 1.8 * (0.93 + Math.sin(c9 * 3 + d6 * 2) * 0.07) * (aO.uMorse.value < 0 ? 1 : 0.15 + aO.uMorse.value * 0.85);
+          });
+          aa.intensity = Q(5, 3.2, af.uLuces.value);
+          ab.intensity = Q(4, 2.4, af.uLuces.value);
+          const cW = S(L.estrella, L.estrella + 0.5, cQ);
+          const cX = cQ > L.estrella ? Math.exp(-(cQ - L.estrella) * 3) : 0;
+          bW(cW, cX);
+          aW.material.opacity = cW * (0.38 + Math.sin(c9 * 2) * 0.08) + cX * 0.3;
+          ae.intensity = cW * 1.6;
+          if (cQ > L.estrella && !c8.hitos.estrella) {
+            c8.hitos.estrella = true;
+            for (let d5 = 0; d5 < 46; d5++) {
+              const d6 = a1(0, X);
+              const d7 = a1(-0.6, 1);
+              bG(aU.position, aF.set(Math.cos(d6) * 0.9, d7 * 0.9, Math.sin(d6) * 0.9), a1(0.7, 1.3), 0.5);
+            }
+          }
+          if (cQ > L.final && !c8.hitos.final) {
+            c8.hitos.final = true;
+            ce.classList.add("on");
+            cf.classList.add("on");
+          }
+          if (cQ > L.final + 2.6 && !c8.hitos.pista && !c8.tocado) {
+            c8.hitos.pista = true;
+            cg(k.tocar);
+            cd.classList.add("arriba", "on");
+          }
+          if (cQ > L.alejar[1] && c8.fase !== "fin") {
+            c8.fase = "fin";
+          }
+          c8.zoom = P(c8.zoom + Math.sign(c8.zoomMeta - c8.zoom) * cN * 0.7, 0, 1);
+          const cY = (c9 - c8.tOla2) / 1.6;
+          aO.uOla2.value = cY >= 0 && cY <= 1 ? Q(-0.1, 1.15, cY) : -1;
+        }
+
+        function cr() {
+          bl.pivote.position.copy(cn);
+          bl.colgante.rotation.set(c8.pend.x, c8.giro, c8.pend.z);
+          bl.pivote.updateMatrixWorld(true);
+        }
+        const cs = {
+          x: 0,
+          y: 0,
+          alza: 0
+        };
+        const ct = new a.Quaternion();
+        const cu = new a.Vector3(0, 1, 0);
+        const cv = new a.Vector3();
+        const cw = new a.Vector3();
+
+        function cx(cN) {
+          const cO = c8.fase;
+          let cP = 1;
+          let cQ = 0;
+          let cR = true;
+          if (cO === "gira") {
+            bg(0, cs);
+            cQ = 1 - V(P((c9 - c8.tGiro) / cb, 0, 1));
+          } else if (cO === "pinta") {
+            bg(c8.prog, cs);
+            cP = c8.sostiene || c8.auto ? cs.alza : 1;
+          } else if (c8.tFin >= 0 && c9 - c8.tFin < 1) {
+            bg(1, cs);
+            cQ = V(P((c9 - c8.tFin) / 0.9, 0, 1));
+          } else {
+            cR = false;
+          }
+          bn.visible = cR;
+          if (!cR) {
+            c8.pincelListo = false;
+            return;
+          }
+          c8.alza += (cP - c8.alza) * Math.min(1, cN * 14);
+          const cS = cs.x;
+          const cT = cs.y;
+          const cU = Math.sqrt(Math.max(0, 1 - cS * cS - cT * cT));
+          bH.set(cS, cT, cU).multiplyScalar(u * (1.004 + c8.alza * 0.1));
+          bl.esfera.localToWorld(bH);
+          bl.esfera.getWorldQuaternion(bA);
+          bI.set(cS, cT, cU).applyQuaternion(bA);
+          const cV = a5.matrixWorld.elements;
+          cv.set(cV[0], cV[1], cV[2]);
+          cw.set(cV[4], cV[5], cV[6]);
+          c2.copy(bI).multiplyScalar(0.45).addScaledVector(cv, 0.55).addScaledVector(cw, 0.7).normalize();
+          if (cQ > 0) {
+            bH.addScaledVector(cv, cQ * 0.35).addScaledVector(cw, cQ * 0.25);
+          }
+          bn.position.copy(bH);
+          ct.setFromUnitVectors(cu, c2);
+          if (c8.pincelListo) {
+            bn.quaternion.slerp(ct, Math.min(1, cN * 10));
+          } else {
+            bn.quaternion.copy(ct);
+            c8.pincelListo = true;
+          }
+          bo.scale.set(1, 1 - (1 - c8.alza) * 0.14, 1);
+          if (cO === "pinta" && c8.alza < 0.25 && (c8.sostiene || c8.auto)) {
+            c8.motas += cN * 16;
+            while (c8.motas >= 1) {
+              c8.motas--;
+              bG(bH, aF.set(a1(-0.03, 0.03), a1(0, 0.05), a1(-0.01, 0.03)), a1(0.35, 0.6), -0.02);
+            }
+          }
+        }
+
+        function cy(cN) {
+          cq(cN);
+          cr();
+          c7();
+          cx(cN);
+          bC(cN);
+          bK(cN);
+          bR(cN);
+          bU(cN);
+          bl.esfera.getWorldQuaternion(bA);
+          bl.matTinta.uniforms.uEjeX.value.set(1, 0, 0).applyQuaternion(bA);
+          bl.matTinta.uniforms.uEjeY.value.set(0, 1, 0).applyQuaternion(bA);
+        }
+
+        function cz(cN, cO, cP, cQ, cR = 1.5) {
+          const cS = cP.distanceTo(a5.position);
+          bH.copy(cP).project(a5);
+          if (bH.z > 1) {
+            return false;
+          }
+          const cT = (bH.x * 0.5 + 0.5) * innerWidth;
+          const cU = (-bH.y * 0.5 + 0.5) * innerHeight;
+          const cV = cQ / cS / Math.tan(a5.fov * Math.PI / 360) * (innerHeight / 2);
+          return Math.hypot(cN - cT, cO - cU) < cV * cR + 18;
+        }
+        const cA = (cN, cO) => cz(cN, cO, bl.esfera.getWorldPosition(bw), u);
+
+        function cB(cN, cO) {
+          if (c8.fase === "espera") {
+            cj();
+            c8.sostiene = true;
+            c8.tPresion = c9;
+            return;
+          }
+          if (c8.fase === "gira" || c8.fase === "pinta") {
+            c8.sostiene = true;
+            c8.tPresion = c9;
+            return;
+          }
+          if (c8.fase !== "fin") {
+            return;
+          }
+          if (cN === undefined || cA(cN, cO)) {
+            c8.zoomMeta = c8.zoomMeta > 0.5 ? 0 : 1;
+            c8.tocado = true;
+            cd.classList.remove("on");
+            c8.pend.vz += (a0() < 0.5 ? -1 : 1) * 1.3;
+            c8.pend.vx += 0.5;
+          } else if (c8.zoomMeta > 0.5) {
+            c8.zoomMeta = 0;
+          } else if (cz(cN, cO, aU.position, 0.12, 1.3)) {
+            bV();
+          } else if (cz(cN, cO, bO, 0.13, 1.2)) {
+            bQ();
+          } else {
+            c8.tOla2 = c9;
+            c8.pend.vz += 0.4;
+            if (bM(bL.toquesArbol) && bL.tMorse < 0) {
+              bL.tMorse = c9;
+            }
+          }
+        }
+
+        function cC() {
+          if (!c8.sostiene) {
+            return;
+          }
+          c8.sostiene = false;
+          if ((c8.fase === "gira" || c8.fase === "pinta") && c9 - c8.tPresion < K && c8.prog < 0.15) {
+            c8.auto = true;
+          }
+        }
+        a3.domElement.addEventListener("pointerdown", cN => {
+          if (cN.isPrimary !== false) {
+            cB(cN.clientX, cN.clientY);
+          }
+        });
+        addEventListener("pointerup", cC);
+        addEventListener("pointercancel", cC);
+        a3.domElement.addEventListener("contextmenu", cN => cN.preventDefault());
+        addEventListener("keydown", cN => {
+          if (cN.repeat || !["Space", "Enter"].includes(cN.code)) {
+            return;
+          }
+          cN.preventDefault();
+          cB();
+        });
+        addEventListener("keyup", cN => {
+          if (["Space", "Enter"].includes(cN.code)) {
+            cC();
+          }
+        });
+
+        function cD() {
+          const cN = innerWidth;
+          const cO = innerHeight;
+          if (!cN || !cO) {
+            return;
+          }
+          a5.aspect = cN / cO;
+          a3.setSize(cN, cO);
+          a6.setSize(cN, cO);
+          c7();
+        }
+        const cE = {
+          previo: 0,
+          vsync: 16.7,
+          acum: 0,
+          limitar: false
+        };
+
+        function cF(cN) {
+          const cO = cN - cE.previo;
+          cE.previo = cN;
+          if (!j || cO <= 0 || cO > 100) {
+            return false;
+          }
+          cE.vsync += (cO - cE.vsync) * 0.05;
+          if (cE.vsync < 12.5) {
+            cE.limitar = true;
+          }
+          if (!cE.limitar) {
+            return false;
+          }
+          cE.acum += cO;
+          if (cE.acum < 15.6) {
+            return true;
+          }
+          cE.acum = P(cE.acum - 16.7, 0, 16.7);
+          return false;
+        }
+        const cG = {
+          n: 0,
+          t: 0,
+          espera: 3
+        };
+
+        function cH(cN) {
+          if (cN > 0.25) {
+            cG.n = cG.t = 0;
+            return;
+          }
+          if ((cG.espera -= cN) > 0) {
+            return;
+          }
+          cG.n++;
+          cG.t += cN;
+          if (cG.t < 2) {
+            return;
+          }
+          const cO = cG.n / cG.t < 45;
+          cG.n = cG.t = 0;
+          if (cO && t > r) {
+            t = Math.max(r, t - 0.25);
+            a3.setPixelRatio(t);
+            a6.setPixelRatio(t);
+            cG.espera = 1;
+          }
+        }
+        const cI = new a.Clock();
+
+        function cJ(cN) {
+          c9 += cN;
+          af.uTiempo.value = c9;
+          cy(cN);
+        }
+
+        function cK(cN = performance.now()) {
+          requestAnimationFrame(cK);
+          if (cF(cN)) {
+            return;
+          }
+          const cO = cI.getDelta();
+          cH(cO);
+          let cP = Math.min(cO, 0.1);
+          while (cP > 0.0001) {
+            const cQ = Math.min(cP, 1 / 30);
+            cJ(cQ);
+            cP -= cQ;
+          }
+          a6.render();
+        }
+
+        function cL() {
+          if (!innerWidth || !innerHeight) {
+            setTimeout(cL, 250);
+            return;
+          }
+          ar = ai([
+            [0, "rgba(255,255,255,0.9)"],
+            [0.5, "rgba(255,255,255,0.4)"],
+            [1, "rgba(255,255,255,0)"]
+          ]);
+          as = ai([
+            [0, "rgba(255,255,255,1)"],
+            [0.18, "rgba(255,255,255,0.45)"],
+            [1, "rgba(255,255,255,0)"]
+          ]);
+          ap();
+          av();
+          bc();
+          ca = P(b5.largo * 1.25, 4.2, 7.5);
+          aI();
+          aP();
+          aT();
+          aZ();
+          b0();
+          bm();
+          bp();
+          bv();
+          bF();
+          bP();
+          cl();
+          bl.tapa.visible = bl.gancho.visible = false;
+          ce.textContent = String(i.final ?? "").trim();
+          addEventListener("resize", cD);
+          cD();
+          c8.fase = "espera";
+          cy(1 / 60);
+          const cN = [];
+          a4.traverse(cO => {
+            if (!cO.visible) {
+              cO.visible = true;
+              cN.push(cO);
+            }
+          });
+          a3.setRenderTarget(a6.readBuffer);
+          a3.compile(a4, a5);
+          a3.setRenderTarget(null);
+          cN.forEach(cO => {
+            cO.visible = false;
+          });
+          cI.getDelta();
+          cK();
+          document.body.classList.add("listo");
+          cc.textContent = k.tarjeta;
+          setTimeout(() => {
+            if (c8.fase === "espera") {
+              cc.classList.add("on");
+            }
+          }, 400);
+          setTimeout(() => {
+            if (c8.fase !== "espera") {
+              return;
+            }
+            cg(k.pista, k.pista2);
+            cd.classList.add("on");
+          }, 1500);
+        }
+        const cM = document.fonts ? Promise.all([document.fonts.load("80px \"Great Vibes\"", n + String(i.final)), document.fonts.load("600 60px \"Cormorant Garamond\"", m), document.fonts.load("italic 500 30px \"Cormorant Garamond\"", k.tarjeta), document.fonts.load("600 16px Quicksand", k.pista + k.pista2 + k.seguir)]) : Promise.resolve();
+        Promise.race([cM, new Promise(cN => setTimeout(cN, 3000))]).then(cL, cL).then(() => {
+          const cN = () => {
+            if (c8.fase === "cargando") {
+              setTimeout(cN, 250);
+              return;
+            }
+            const cO = document.getElementById("loader");
+            if (cO) {
+              cO.style.opacity = "0";
+              setTimeout(() => {
+                cO.style.display = "none";
+              }, 500);
+            }
+          };
+          cN();
+        });
+        _applyContent = () => {
+          k.tarjeta = introCard;
+          cc.textContent = k.tarjeta;
+          i.final = finalMessage;
+          ce.textContent = String(i.final ?? "").trim();
+        };
+      }
+    </script><!-- Textos de la carta -->
+    <script>
+      // Valores por defecto (iguales a los comentarios de arriba) + ediciones del editor
+      const VARS = {
+        texto_esfera: "Feliz Navidad",
+        texto_tarjeta: "Te mandé hacer una esfera para el árbol",
+        texto_final: "Que vengan muchas Navidades más",
+        "url-yt": "https://youtu.be/QJ5DOWPGxwg"
+      };
+      (function () {
+        let edits = {};
+        try {
+          const raw = new URLSearchParams(location.search).get("json");
+          if (raw) {
+            try { edits = JSON.parse(raw); }
+            catch (e) { edits = JSON.parse(decodeURIComponent(raw)); }
+          }
+        } catch (e) { edits = {}; }
+        for (const k in edits) {
+          const v = edits[k];
+          if (v !== undefined && v !== null && v !== "") VARS[k] = v;
+        }
+      })();
+      LuzDedicacionHydrate({
+        introCard: VARS.texto_tarjeta,
+        ornamentText: VARS.texto_esfera,
+        finalMessage: VARS.texto_final
+      });
+    </script>
+
+    <!-- Música de YouTube -->
+    <div id="youtube-container" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1"></div>
+    <button id="abrir" type="button"><span>Toca para abrir</span></button>
+    <div id="musica" hidden>
+      <button id="musica-btn" type="button" aria-label="Pausar o reanudar la música">♫</button>
+      <input id="musica-vol" type="range" min="0" max="100" value="50" aria-label="Volumen">
+    </div>
+    <script>
+      (function () {
+        const DEFAULT_YT_ID = "QJ5DOWPGxwg";
+        function extractYoutubeId(url) {
+          if (!url) return DEFAULT_YT_ID;
+          if (/^[\w-]{11}$/.test(url)) return url;
+          const m = String(url).match(/(?:youtu\.be\/|v\/|embed\/|shorts\/|watch\?v=|&v=)([\w-]{11})/);
+          return m ? m[1] : DEFAULT_YT_ID;
+        }
+        const abrir = document.getElementById("abrir");
+        const caja = document.getElementById("musica");
+        const boton = document.getElementById("musica-btn");
+        const volumen = document.getElementById("musica-vol");
+        let player = null, listo = false, quiere = false;
+
+        window.onYouTubeIframeAPIReady = function () {
+          const id = extractYoutubeId(VARS["url-yt"]);
+          player = new YT.Player("youtube-container", {
+            height: "0", width: "0", videoId: id,
+            playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: id, playsinline: 1 },
+            events: {
+              onReady: (e) => {
+                listo = true;
+                e.target.setVolume(Number(volumen.value));
+                if (quiere) e.target.playVideo();
+              },
+              onStateChange: (e) => boton.classList.toggle("pausada", e.data !== 1),
+              onError: () => {}
+            }
+          });
+        };
+
+        abrir.addEventListener("click", () => {
+          quiere = true;
+          if (listo) player.playVideo();
+          caja.hidden = false;
+          abrir.remove();
+        });
+        // que Enter/Espacio abran sin empezar a pintar la esfera
+        abrir.addEventListener("keydown", (e) => e.stopPropagation());
+        boton.addEventListener("keydown", (e) => e.stopPropagation());
+        boton.addEventListener("click", () => {
+          if (!listo) return;
+          player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+        });
+        volumen.addEventListener("input", () => { if (listo) player.setVolume(Number(volumen.value)); });
+      })();
+    </script>
+    <script src="https://www.youtube.com/iframe_api"></script><!-- Bloqueo de clic derecho, atajos y DevTools. Para depurar, borra este bloque script completo -->
+    <script>
+      (function() {
+        document.addEventListener("contextmenu", function(h) {
+          h.preventDefault();
+        });
+        document.addEventListener("keydown", function(h) {
+          if (h.ctrlKey && ["c", "u", "s", "p"].includes(h.key.toLowerCase())) {
+            h.preventDefault();
+          }
+          if (h.key === "F12") {
+            h.preventDefault();
+          }
+        });
+        const e = {
+          open: false,
+          orientation: null
+        };
+        const f = 160;
+        const g = () => {
+          const h = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+          if (h) {
+            return;
+          }
+          if (window.self !== window.top) {
+            return;
+          }
+          const i = window.outerWidth - window.innerWidth > f;
+          const j = window.outerHeight - window.innerHeight > f;
+          const k = i ? "vertical" : "horizontal";
+          if ((!j || !i) && (window.Firebug && window.Firebug.chrome && window.Firebug.chrome.isInitialized || i || j)) {
+            if (!e.open || e.orientation !== k) {
+              document.body.innerHTML = "<div style=\"display:flex; justify-content:center; align-items:center; height:100vh; flex-direction:column; text-align:center; font-family:sans-serif;\"><h1>Acceso no permitido.</h1><p>Por favor cierra las herramientas de desarrollo.</p></div>";
+            }
+            e.open = true;
+            e.orientation = k;
+          } else {
+            e.open = false;
+            e.orientation = null;
+          }
+        };
+        setInterval(g, 1000);
+      })();
+    </script>
+  </body>
+
+</html>
